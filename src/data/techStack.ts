@@ -2,6 +2,8 @@
 // Node.js, Express.js, MongoDB, Expo, React Native, YAML, AWS EC2, React, Next.js, TypeScript, TailwindCSS, Framer Motion, JavaScript, HTML, CSS, Supabase, Vercel, Three.js
 
 import { Antigravity } from "@/components/icons/antigravity";
+import { OpenCodeIcon } from "@/components/icons/opencode";
+import { T3CodeIcon } from "@/components/icons/t3code";
 import {
   IconBrandCss3,
   IconBrandFramerMotion,
@@ -15,8 +17,11 @@ import {
   IconBrandTypescript,
   IconBrandVercel,
   IconBrandNodejs,
+  IconBrandOpenai,
   IconSparkles,
+  IconTerminal2,
 } from "@tabler/icons-react";
+import { SiAnthropic } from "react-icons/si";
 
 import {
   IconBrandMongodb,
@@ -142,10 +147,28 @@ export const stackGroups = [
     title: "AI & Workflows",
     items: [
       {
-        key: "llm",
-        label: "LLM & GenAI APIs",
-        icon: IconSparkles,
-        className: "text-emerald-600 dark:text-emerald-400",
+        key: "claude",
+        label: "Claude",
+        icon: SiAnthropic,
+        className: "text-amber-600 dark:text-amber-400",
+      },
+      {
+        key: "codex",
+        label: "Codex",
+        icon: IconBrandOpenai,
+        className: "text-foreground",
+      },
+      {
+        key: "opencode",
+        label: "OpenCode",
+        icon: OpenCodeIcon,
+        className: "text-foreground",
+      },
+      {
+        key: "t3code",
+        label: "T3 Code",
+        icon: T3CodeIcon,
+        className: "text-foreground",
       },
       {
         key: "Antigravity",

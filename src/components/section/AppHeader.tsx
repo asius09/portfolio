@@ -13,17 +13,17 @@ import {
 import { IconBrandGithubFilled } from "@tabler/icons-react";
 import { FontSwitcher } from "../ui/FontSwitcher";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { CommandPalette } from "../CommandPalette";
 
 export const AppHeader = () => {
   const [mounted, setMounted] = useState(false);
   const [showLogo, setShowLogo] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const heroHeaderRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setMounted(true);
-    heroHeaderRef.current = document.querySelector(
-      'h1[aria-describedby="brand-tooltip"]',
-    ) as HTMLElement | null;
+    heroHeaderRef.current = document.getElementById("hero-heading");
   }, []);
 
   const { scrollY } = useScroll();
@@ -31,14 +31,14 @@ export const AppHeader = () => {
   useMotionValueEvent(scrollY, "change", () => {
     if (!heroHeaderRef.current) return;
     const rect = heroHeaderRef.current.getBoundingClientRect();
-    setShowLogo(rect.bottom <= 82);
+    setShowLogo(rect.bottom <= 48);
   });
   useEffect(() => {
     if (!mounted) return;
     function handleResize() {
       if (!heroHeaderRef.current) return;
       const rect = heroHeaderRef.current.getBoundingClientRect();
-      setShowLogo(rect.bottom <= 82);
+      setShowLogo(rect.bottom <= 48);
     }
     window.addEventListener("resize", handleResize);
     handleResize();
@@ -80,6 +80,14 @@ export const AppHeader = () => {
           </AnimatePresence>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Open command palette"
+            className="border-border bg-card/70 text-muted-foreground hover:text-foreground hidden cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors sm:inline-flex"
+          >
+            <kbd className="text-foreground text-[11px]">⌘K</kbd>
+          </button>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -94,7 +102,7 @@ export const AppHeader = () => {
                   rel="noopener noreferrer"
                   aria-label="GitHub Portfolio"
                 >
-                  <IconBrandGithubFilled className="size-5 text-foreground" />
+                  <IconBrandGithubFilled className="text-foreground size-5" />
                 </Link>
               </Button>
             </TooltipTrigger>
@@ -105,6 +113,7 @@ export const AppHeader = () => {
           <ThemeToggle />
         </div>
       </div>
+      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
     </header>
   );
 };

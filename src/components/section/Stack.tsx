@@ -13,6 +13,13 @@ import {
   DEFAULT_VIEWPORT,
 } from "@/lib/animations";
 
+const OPTICAL_ICON_SIZE: Record<string, string> = {
+  opencode: "size-3.5",
+  t3code: "size-4.5",
+  Antigravity: "size-3.5",
+  expressjs: "size-4.5",
+};
+
 export const Stack = () => {
   return (
     <section
@@ -34,7 +41,7 @@ export const Stack = () => {
         <span className="text-muted-foreground text-xs font-normal">03</span>
         Stacks
       </motion.h2>
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 flex flex-col gap-3">
         {stackGroups.map((group, groupIdx) => (
           <motion.div
             key={group.title}
@@ -42,13 +49,13 @@ export const Stack = () => {
             whileInView={fadeInUpAnimate}
             viewport={DEFAULT_VIEWPORT}
             transition={getFadeInUpTransition(0.06 + groupIdx * 0.04)}
-            className="border-border/70 bg-card/40 rounded-xl border p-3.5 dark:border-white/10 dark:border-t-white/15"
+            className="flex flex-col gap-2 py-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
-            <h3 className="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">
+            <h3 className="text-muted-foreground shrink-0 text-xs font-medium tracking-wider uppercase sm:w-36">
               {group.title}
             </h3>
             <ul
-              className="mt-3 flex flex-wrap gap-2.5"
+              className="flex flex-1 flex-wrap items-center gap-2"
               aria-label={group.title}
               role="list"
             >
@@ -68,10 +75,10 @@ export const Stack = () => {
                         type="button"
                         tabIndex={0}
                         aria-label={label}
-                        className="border-border/60 bg-background/70 hover:border-border flex size-9 cursor-pointer items-center justify-center rounded-lg border transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none hover:-translate-y-0.5 hover:scale-105 focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.97]"
+                        className="border-border/60 bg-card/60 hover:border-border flex size-7 cursor-pointer items-center justify-center rounded-md border transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none hover:-translate-y-0.5 hover:scale-105 focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.97]"
                       >
                         <Icon
-                          className={`size-5 opacity-75 grayscale transition-[filter,opacity,color] duration-150 group-hover:opacity-100 group-hover:grayscale-0 ${className}`}
+                          className={`${OPTICAL_ICON_SIZE[key] ?? "size-4"} opacity-60 grayscale transition-[filter,opacity] duration-150 group-hover:opacity-100 group-hover:grayscale-0 ${className}`}
                           aria-hidden="true"
                           focusable="false"
                         />

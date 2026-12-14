@@ -7,7 +7,6 @@ import { Footer } from "@/components/section/Footer";
 import { Hero } from "@/components/section/Hero";
 import { Project } from "@/components/section/Project";
 import { Stack } from "@/components/section/Stack";
-import { Writing } from "@/components/section/Writing";
 import { GithubContributionCard } from "@/components/GithubContributionCard";
 
 export default function Home() {
@@ -21,7 +20,6 @@ export default function Home() {
         <Experience />
         <Stack />
         <Project />
-        <Writing />
         <Education />
         <Footer />
       </main>

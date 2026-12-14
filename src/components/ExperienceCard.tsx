@@ -93,31 +93,12 @@ export const ExperienceCard = (company: ExperienceCompany) => {
           </Link>
           {company.status === "active" && (
             <span
-              className={cn("ml-3", "inline-flex", "items-center")}
+              className="ml-2 inline-flex items-center"
               title="Currently active"
             >
-              <span className={cn("relative", "flex", "size-1.5")}>
-                <span
-                  className={cn(
-                    "animate-ping",
-                    "absolute",
-                    "inline-flex",
-                    "h-full",
-                    "w-full",
-                    "rounded-full",
-                    "bg-sky-400",
-                    "opacity-50",
-                  )}
-                ></span>
-                <span
-                  className={cn(
-                    "relative",
-                    "inline-flex",
-                    "size-1.5",
-                    "rounded-full",
-                    "bg-sky-400",
-                  )}
-                ></span>
+              <span className="relative flex size-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
               </span>
             </span>
           )}

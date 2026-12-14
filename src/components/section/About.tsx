@@ -18,8 +18,8 @@ const TELEMETRY_ITEMS = [
     detail: "Zero double-bookings on Razorpay slot webhooks",
   },
   {
-    metric: "Local-First Engine",
-    detail: "Bidirectional YAML/Zustand sync + client PDF render",
+    metric: "Real-Time Systems",
+    detail: "Socket-based live chat for parent-specialist messaging",
   },
 ] as const;
 

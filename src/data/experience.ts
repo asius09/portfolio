@@ -67,15 +67,15 @@ export const experience: ExperienceCompany[] = [
         bulletPoints: [
           {
             content:
-              "**Core v1 APIs:** Architected `api.babysteps.world` endpoints with strict Zod validation and rate-safe queries.",
-          },
-          {
-            content:
               "**Payment Concurrency:** Built idempotent Razorpay slot-booking flows preventing race-condition double bookings.",
           },
           {
             content:
               "**Mobile & Admin:** Shipped iOS/Android store builds and non-disruptive specialist review workflows.",
+          },
+          {
+            content:
+              "**Real-Time Chat:** Built socket-based chat system for live parent-specialist messaging.",
           },
         ],
       },
@@ -115,27 +115,15 @@ export const experience: ExperienceCompany[] = [
         bulletPoints: [
           {
             content:
-              "Built and maintained scalable CMS and analytics platforms using [Next.js](https://nextjs.org/), [Supabase](https://supabase.com/), and [PostgreSQL](https://www.postgresql.org/) with focus on clean architecture and performance.",
+              "**CMS & Analytics:** Built Next.js, Supabase, and PostgreSQL dashboards for vendor and ops teams.",
           },
           {
             content:
-              "Developed internal admin systems enabling teams and vendors to manage content, track analytics, and control platform operations through a centralized dashboard.",
+              "**Auth & RBAC:** Implemented employee-code, email, and role-based access control across admin flows.",
           },
           {
             content:
-              "Implemented secure authentication flows with email, username, and employee-code based access alongside structured **role-based permissions** for admins and vendors.",
-          },
-          {
-            content:
-              "Integrated external platforms including [Shopify](https://www.shopify.com/) and inventory management systems with custom backend services for streamlined data synchronization.",
-          },
-          {
-            content:
-              "Worked on mobile application improvements by fixing production bugs, optimizing existing flows, and implementing new user-facing features across the platform.",
-          },
-          {
-            content:
-              "Refactored reusable components, standardized folder structures, and improved overall code maintainability across frontend and backend systems.",
+              "**Shopify Sync:** Integrated Shopify and inventory services with custom backend cron synchronization.",
           },
         ],
       },
