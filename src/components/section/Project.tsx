@@ -45,8 +45,9 @@ export const Project = () => {
         <h2
           id="projects-heading"
           tabIndex={0}
-          className="text-foreground text-2xl font-semibold"
+          className="text-foreground flex items-baseline gap-2.5 text-2xl font-semibold tracking-tight"
         >
+          <span className="text-muted-foreground text-xs font-normal">04</span>
           Projects
         </h2>
 

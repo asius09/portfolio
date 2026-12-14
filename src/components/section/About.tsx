@@ -12,55 +12,42 @@ export const About = () => {
   return (
     <section id="about-section" className="mt-12 w-full">
       <motion.h2
-        className="text-foreground text-2xl font-semibold"
+        className="text-foreground flex items-baseline gap-2.5 text-2xl font-semibold tracking-tight"
         initial={fadeInUpInitial}
         whileInView={fadeInUpAnimate}
         viewport={DEFAULT_VIEWPORT}
         transition={getFadeInUpTransition(ANIMATION_CONFIG.about.heading)}
       >
+        <span className="text-muted-foreground text-xs font-normal">01</span>
         About
       </motion.h2>
       <motion.p
-        className="text-foreground mt-3 text-sm font-normal"
+        className="text-foreground/90 mt-3 text-sm leading-relaxed font-normal text-balance"
         initial={fadeInUpInitial}
         whileInView={fadeInUpAnimate}
         viewport={DEFAULT_VIEWPORT}
         transition={getFadeInUpTransition(
           ANIMATION_CONFIG.about.heading +
-            ANIMATION_CONFIG.about.paragraphStep * 1
+            ANIMATION_CONFIG.about.paragraphStep * 1,
         )}
       >
-        Hi, I’m Bobby — a full stack developer who turns 1 AM ideas into working
-        apps.
+        Hi, I’m Bobby — a full-stack AI engineer turning 1 AM ideas into
+        production web, mobile, and agentic systems.
       </motion.p>
       <motion.p
-        className="text-foreground mt-2 text-sm font-normal"
+        className="text-muted-foreground mt-2.5 text-sm leading-relaxed font-normal"
         initial={fadeInUpInitial}
         whileInView={fadeInUpAnimate}
         viewport={DEFAULT_VIEWPORT}
         transition={getFadeInUpTransition(
           ANIMATION_CONFIG.about.heading +
-            ANIMATION_CONFIG.about.paragraphStep * 2
+            ANIMATION_CONFIG.about.paragraphStep * 2,
         )}
       >
-        I like building simple, animated interfaces with React, Next.js,
-        TailwindCSS, and Framer Motion. On the backend, I work with Node.js,
-        Express, PostgreSQL, and modern cloud platforms like AWS and Vercel.
-        I&apos;m also interested in AI projects and game platforms.
-      </motion.p>
-      <motion.p
-        className="text-foreground mt-2 text-sm font-normal"
-        initial={fadeInUpInitial}
-        whileInView={fadeInUpAnimate}
-        viewport={DEFAULT_VIEWPORT}
-        transition={getFadeInUpTransition(
-          ANIMATION_CONFIG.about.heading +
-            ANIMATION_CONFIG.about.paragraphStep * 3
-        )}
-      >
-        Always open to new challenges and conversations, so let’s connect.
+        I build crisp interfaces with Next.js, React Native, and Motion, backed
+        by Express, PostgreSQL, AWS, and autonomous AI agent workflows—focused
+        on clean systems that hold up in production.
       </motion.p>
     </section>
   );
 };
-

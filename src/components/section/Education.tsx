@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { education } from "@/data/education";
+import { IconSchool } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import {
   fadeInUpInitial,
@@ -12,17 +13,15 @@ import {
 
 export const Education = () => {
   return (
-    <section
-      id="education-section"
-      className="mt-12 w-full"
-    >
+    <section id="education-section" className="mt-12 w-full">
       <motion.h2
-        className="text-foreground text-2xl font-semibold"
+        className="text-foreground flex items-baseline gap-2.5 text-2xl font-semibold tracking-tight"
         initial={fadeInUpInitial}
         whileInView={fadeInUpAnimate}
         viewport={DEFAULT_VIEWPORT}
         transition={getFadeInUpTransition(0.04)}
       >
+        <span className="text-muted-foreground text-xs font-normal">05</span>
         Education
       </motion.h2>
       <motion.div
@@ -41,12 +40,11 @@ export const Education = () => {
             viewport={DEFAULT_VIEWPORT}
             transition={getSectionItemTransition(idx, 0.12)}
           >
-            {/* Pointer/Arrow Icon */}
             <span
-              className="text-foreground mt-1 flex h-6 w-6 items-center justify-center"
+              className="border-border/60 bg-card text-foreground/70 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border shadow-xs"
               aria-hidden="true"
             >
-              <span className="text-xl select-none">➤</span>
+              <IconSchool className="size-3.5" strokeWidth={1.75} />
             </span>
             <div className="flex w-full flex-col md:flex-row md:justify-between">
               <div>
@@ -67,4 +65,3 @@ export const Education = () => {
     </section>
   );
 };
-

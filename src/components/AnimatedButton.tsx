@@ -1,68 +1,54 @@
-import React, { useState } from "react";
+import React from "react";
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion } from "motion/react";
 import { ProjectStack } from "@/types/project.type";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/Tooltip";
 
 type AnimatedButtonProps = ProjectStack & {
   idx: number;
 };
 
-export const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
-  const { buttonKey, label, Icon, className, idx } = props;
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-
-  const isActive = hovered || focused;
-
+/**
+ * Stack badge button using GPU-only transform + Tooltip on hover.
+ * Avoids width/layout animations on overlapping items so siblings never jitter.
+ */
+export const AnimatedButton: React.FC<AnimatedButtonProps> = ({
+  buttonKey,
+  label,
+  Icon,
+  className,
+  idx,
+}) => {
   return (
-    <motion.button
-      layout
-      key={buttonKey}
-      type="button"
-      aria-label={label}
-      title={label}
-      tabIndex={0}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      className={cn(
-        "group relative inline-flex items-center justify-center rounded-full border border-border bg-card shadow-xs transition-colors duration-200 outline-none hover:bg-background-hover",
-        "h-8 min-w-[32px]",
-        idx !== 0 && "-ml-2.5", 
-        isActive ? "z-50" : "z-10"
-      )}
-    >
-      <motion.div layout className="flex size-8 shrink-0 items-center justify-center">
-        {Icon ? (
-          <Icon className={cn(className, "size-4 shrink-0")} aria-hidden={true} />
-        ) : (
-          <span className="flex size-4 shrink-0 items-center justify-center text-xs font-bold text-foreground">
-            {label?.[0]}
-          </span>
-        )}
-      </motion.div>
-      <AnimatePresence initial={false}>
-        {isActive && (
-          <motion.div
-            layout
-            initial={{ width: 0, opacity: 0, paddingRight: 0 }}
-            animate={{ width: "auto", opacity: 1, paddingRight: 12 }}
-            exit={{ width: 0, opacity: 0, paddingRight: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden"
-          >
-            <span
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          key={buttonKey}
+          type="button"
+          aria-label={label}
+          tabIndex={0}
+          className={cn(
+            "border-border bg-card hover:bg-background-hover relative z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full border shadow-xs outline-none",
+            "transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+            "hover:z-30 hover:-translate-y-0.5 hover:scale-105 focus-visible:z-30 focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.97]",
+            idx !== 0 && "-ml-2",
+          )}
+        >
+          {Icon ? (
+            <Icon
               className={cn(
-                "block whitespace-nowrap text-xs font-medium tracking-tight",
-                buttonKey === "nextjs" ? "text-foreground" : className
+                className,
+                "size-4 shrink-0 opacity-75 grayscale transition-[filter,opacity] duration-150 group-hover:opacity-100 group-hover:grayscale-0",
               )}
-            >
-              {label}
+              aria-hidden={true}
+            />
+          ) : (
+            <span className="text-foreground flex size-4 shrink-0 items-center justify-center text-xs font-bold">
+              {label?.[0]}
             </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.button>
+          )}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="top">{label}</TooltipContent>
+    </Tooltip>
   );
 };

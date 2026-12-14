@@ -5,49 +5,44 @@ import type { Transition } from "motion/react";
  * Single source of truth for timings, easing, offsets, and section sequence delays.
  */
 export const ANIMATION_CONFIG = {
-  duration: 0.75,
-  microDuration: 0.6,
+  duration: 0.28,
+  microDuration: 0.18,
 
-  ease: [0.22, 1, 0.36, 1] as const,
+  ease: [0.23, 1, 0.32, 1] as const,
 
-  y: 16,
-  microY: 8,
+  y: 10,
+  microY: 4,
 
-  blur: "8px",
-  microBlur: "4px",
-
-  staggerStep: 0.06,
-  microStaggerStep: 0.04,
+  staggerStep: 0.03,
+  microStaggerStep: 0.02,
 
   // Reading order sequence for above-the-fold content
   hero: {
     title: 0,
-    profile: 0.08,
-    socials: 0.14,
-    keyPoints: 0.22,
+    profile: 0.04,
+    socials: 0.08,
+    keyPoints: 0.12,
   },
   about: {
-    heading: 0.52,
-    paragraphStep: 0.06,
+    heading: 0.16,
+    paragraphStep: 0.03,
   },
 } as const;
 
 export const DEFAULT_VIEWPORT = {
   once: true,
-  amount: 0.15,
+  amount: 0.08,
 } as const;
 
 /* Section & card reveals */
 export const fadeInUpInitial = {
   y: ANIMATION_CONFIG.y,
   opacity: 0,
-  filter: `blur(${ANIMATION_CONFIG.blur})`,
 };
 
 export const fadeInUpAnimate = {
   y: 0,
   opacity: 1,
-  filter: "blur(0px)",
 };
 
 export const getFadeInUpTransition = (
@@ -61,17 +56,15 @@ export const getFadeInUpTransition = (
 
 /* Micro reveals (badges, buttons, icons) */
 export const microInitial = {
-  scale: 0.94,
+  scale: 0.96,
   opacity: 0,
   y: ANIMATION_CONFIG.microY,
-  filter: `blur(${ANIMATION_CONFIG.microBlur})`,
 };
 
 export const microAnimate = {
   scale: 1,
   opacity: 1,
   y: 0,
-  filter: "blur(0px)",
 };
 
 export const getMicroTransition = (

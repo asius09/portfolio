@@ -1,14 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { socials } from "@/data/social";
-import { keyPoints } from "@/data/keyPoints";
 import { motion } from "motion/react";
 import { CopyButton } from "../ui/CopyButton";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../ui/Tooltip";
 import { Button } from "../ui/Button";
+import {
+  IconArrowUpRight,
+  IconBrandWhatsapp,
+  IconFileDescription,
+  IconMail,
+} from "@tabler/icons-react";
 import { DottedWordmark } from "../DottedWordmark";
 
 import {
@@ -31,58 +34,35 @@ export const Hero = () => {
     >
       <AnimateName />
       <header
-        className="flex h-full w-full flex-col justify-between gap-6 pt-1 pb-4 md:flex-row"
+        className="mb-3 flex h-full w-full flex-col justify-between gap-4 sm:flex-row sm:items-center"
         id="personal-details"
         aria-label="Personal details"
       >
-        <div className="flex items-start justify-start gap-4">
-          <motion.figure
+        <div
+          className="flex flex-col items-start justify-center"
+          id="name-and-role"
+        >
+          <motion.h2
+            id="hero-heading"
+            className="text-2xl font-semibold tracking-tight"
             initial={fadeInUpInitial}
             whileInView={fadeInUpAnimate}
             viewport={DEFAULT_VIEWPORT}
             transition={getFadeInUpTransition(ANIMATION_CONFIG.hero.profile)}
-            className="h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-full shadow-xl drop-shadow-[0_6px_24px_rgba(0,0,0,0.18)]"
           >
-            <Image
-              src="/profile.webp"
-              alt="Bobby profile picture"
-              className="object-cover"
-              width={64}
-              height={64}
-              priority
-            />
-          </motion.figure>
-          <div
-            className="flex flex-col items-start justify-center"
-            id="name-and-role"
+            Bobby
+          </motion.h2>
+          <motion.span
+            initial={fadeInUpInitial}
+            whileInView={fadeInUpAnimate}
+            viewport={DEFAULT_VIEWPORT}
+            transition={getFadeInUpTransition(
+              ANIMATION_CONFIG.hero.profile + 0.04,
+            )}
+            className="text-muted-foreground mt-0.5 text-sm font-normal"
           >
-            <motion.h2
-              id="hero-heading"
-              className="text-2xl font-bold"
-              initial={fadeInUpInitial}
-              whileInView={fadeInUpAnimate}
-              viewport={DEFAULT_VIEWPORT}
-              transition={getFadeInUpTransition(
-                ANIMATION_CONFIG.hero.profile + 0.04,
-              )}
-            >
-              Bobby
-            </motion.h2>
-            <motion.span
-              initial={fadeInUpInitial}
-              whileInView={fadeInUpAnimate}
-              viewport={DEFAULT_VIEWPORT}
-              transition={getFadeInUpTransition(
-                ANIMATION_CONFIG.hero.profile + 0.08,
-              )}
-              className={cn(
-                "w-full",
-                "text-foreground/60 text-base font-normal",
-              )}
-            >
-              Full Stack Developer
-            </motion.span>
-          </div>
+            Full-Stack AI Engineer · New Delhi, India
+          </motion.span>
         </div>
 
         <motion.nav
@@ -119,7 +99,7 @@ export const Hero = () => {
                       rel="noopener noreferrer"
                       aria-label={ariaLabel}
                     >
-                      <Icon className="text-foreground size-4.5 transition-transform duration-200 group-hover:scale-110" />
+                      <Icon className="text-foreground size-4 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105" />
                     </Link>
                   </Button>
                 </TooltipTrigger>
@@ -130,66 +110,62 @@ export const Hero = () => {
         </motion.nav>
       </header>
 
-      {/* Key Points */}
-      <section aria-label="Key information" className="w-full">
-        <ul className="flex w-full flex-col items-start justify-center gap-1">
-          {keyPoints.map((item, idx) => {
-            const Icon = item.icon;
-            const iconClass = item.iconClass;
+      {/* Landing Action Bar */}
+      <motion.section
+        aria-label="Contact actions"
+        className="border-border/70 bg-card/50 mt-2 flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-2.5 py-2 shadow-xs dark:border-white/10 dark:border-t-white/15"
+        initial={fadeInUpInitial}
+        whileInView={fadeInUpAnimate}
+        viewport={DEFAULT_VIEWPORT}
+        transition={getFadeInUpTransition(ANIMATION_CONFIG.hero.keyPoints)}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="https://wa.me/919315405304"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white shadow-xs transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-neutral-800 active:scale-[0.97] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+          >
+            <IconBrandWhatsapp
+              className="size-4 text-emerald-400 dark:text-emerald-600"
+              aria-hidden="true"
+            />
+            WhatsApp
+          </Link>
 
-            return (
-              <motion.li
-                key={idx}
-                className="text-foreground flex items-center gap-2 text-sm"
-                initial={fadeInUpInitial}
-                whileInView={fadeInUpAnimate}
-                viewport={DEFAULT_VIEWPORT}
-                transition={getFadeInUpTransition(
-                  ANIMATION_CONFIG.hero.keyPoints +
-                    idx * ANIMATION_CONFIG.microStaggerStep,
-                )}
-              >
-                <span
-                  className="border-border/70 text-foreground flex size-8 items-center justify-center rounded-lg border bg-neutral-100 shadow-xs dark:border-white/10 dark:bg-neutral-800"
-                  aria-hidden="true"
-                >
-                  <Icon className={cn(iconClass, "size-4.5")} />
-                </span>
+          <Button
+            variant="outline"
+            asChild
+            className="border-border/80 bg-background/60 hover:bg-background-hover/60 h-9 rounded-lg px-3.5 text-sm font-medium"
+          >
+            <Link href="/bobby.pdf" target="_blank" rel="noopener noreferrer">
+              <IconFileDescription className="size-4" aria-hidden="true" />
+              Resume
+              <IconArrowUpRight
+                className="size-3.5 opacity-60"
+                aria-hidden="true"
+              />
+            </Link>
+          </Button>
+        </div>
 
-                {item.href ? (
-                  <span className="group flex items-center justify-start gap-1">
-                    <Link
-                      href={item.href}
-                      className="hover:text-foreground text-foreground underline-offset-2 transition-colors hover:underline"
-                      tabIndex={0}
-                      aria-label={
-                        item.type === "email"
-                          ? `Send email to ${item.text}`
-                          : item.type === "phone"
-                            ? `Call ${item.text}`
-                            : `Visit ${item.text}`
-                      }
-                      target={
-                        item.href.startsWith("http") ? "_blank" : undefined
-                      }
-                      rel={
-                        item.href.startsWith("http")
-                          ? "noopener noreferrer"
-                          : undefined
-                      }
-                    >
-                      {item.text}
-                    </Link>
-                    {item.copyValue && <CopyButton value={item.copyValue} />}
-                  </span>
-                ) : (
-                  <span>{item.text}</span>
-                )}
-              </motion.li>
-            );
-          })}
-        </ul>
-      </section>
+        <div className="text-muted-foreground flex items-center gap-1.5 pr-0.5 text-xs sm:text-sm">
+          <IconMail
+            className="text-foreground/60 size-4 shrink-0"
+            aria-hidden="true"
+          />
+          <Link
+            href="mailto:itsmeasius@gmail.com"
+            className="hover:text-foreground underline-offset-4 transition-colors hover:underline"
+          >
+            itsmeasius@gmail.com
+          </Link>
+          <CopyButton
+            value="itsmeasius@gmail.com"
+            className="opacity-65 hover:opacity-100 md:opacity-65"
+          />
+        </div>
+      </motion.section>
     </section>
   );
 };
@@ -197,23 +173,25 @@ export const Hero = () => {
 function AnimateName() {
   return (
     <header
-      className="relative flex h-50 w-full items-center justify-center"
+      className="relative flex h-44 w-full items-center justify-center sm:h-48"
       aria-label="Hero name"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-10 top-4 bottom-4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.12)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.08)_0%,transparent_70%)]"
+      />
       <motion.h1
         className="relative z-10 flex h-full w-full cursor-pointer items-center justify-center select-none focus:outline-none"
         tabIndex={0}
         initial={{
           opacity: 0,
           y: ANIMATION_CONFIG.y,
-          scale: 0.96,
-          filter: `blur(${ANIMATION_CONFIG.blur})`,
+          scale: 0.98,
         }}
         animate={{
           opacity: 1,
           y: 0,
           scale: 1,
-          filter: "blur(0px)",
         }}
         transition={getFadeInUpTransition(
           ANIMATION_CONFIG.hero.title + 0.04,

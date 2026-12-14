@@ -71,7 +71,9 @@ const ProjectLinks = ({
 );
 
 export const ProjectCard = (
-  project: Project & { viewMode?: "grid" | "list" },
+  project: Project & {
+    viewMode?: "grid" | "list";
+  },
 ) => {
   const isList = project.viewMode === "list";
   // Critically-damped tween shared with the parent list: no spring overshoot,
@@ -89,8 +91,8 @@ export const ProjectCard = (
       className={cn(
         "group relative flex overflow-hidden transition-colors duration-300",
         isList
-          ? "hover:bg-background-hover/50 flex-col gap-1 rounded-lg border border-transparent p-2.5"
-          : "border-border/80 bg-card/60 hover:border-border hover:bg-card h-full flex-col rounded-xl border p-2.5 shadow-xs",
+          ? "flex-col gap-1 rounded-lg border border-transparent p-2.5 hover:bg-neutral-100/80 dark:hover:bg-neutral-900/60"
+          : "border-border/80 bg-card/60 hover:border-border hover:bg-card h-full flex-col rounded-xl border p-2.5 shadow-xs dark:border-white/10 dark:border-t-white/15",
       )}
       aria-labelledby={`project-title-${project.name.toLowerCase().replace(/\s+/g, "-")}`}
     >
@@ -158,7 +160,7 @@ export const ProjectCard = (
 
         <div
           className={cn(
-            "flex items-center overflow-hidden",
+            "flex items-center",
             isList
               ? "mt-1 flex-wrap"
               : "border-border/50 mt-3 flex-wrap border-t pt-3",

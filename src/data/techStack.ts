@@ -15,6 +15,7 @@ import {
   IconBrandTypescript,
   IconBrandVercel,
   IconBrandNodejs,
+  IconSparkles,
 } from "@tabler/icons-react";
 
 import {
@@ -133,5 +134,137 @@ export const stackItems = [
     label: "Antigravity",
     icon: Antigravity,
     className: "",
+  },
+];
+
+export const stackGroups = [
+  {
+    title: "AI & Workflows",
+    items: [
+      {
+        key: "llm",
+        label: "LLM & GenAI APIs",
+        icon: IconSparkles,
+        className: "text-emerald-600 dark:text-emerald-400",
+      },
+      {
+        key: "Antigravity",
+        label: "Antigravity",
+        icon: Antigravity,
+        className: "text-foreground",
+      },
+      {
+        key: "nextjs",
+        label: "Next.js",
+        icon: IconBrandNextjs,
+        className: "text-foreground",
+      },
+      {
+        key: "supabase",
+        label: "Supabase",
+        icon: IconBrandSupabase,
+        className: "text-emerald-600 dark:text-emerald-400",
+      },
+      {
+        key: "vercel",
+        label: "Vercel",
+        icon: IconBrandVercel,
+        className: "text-foreground",
+      },
+    ],
+  },
+  {
+    title: "Frontend & Mobile",
+    items: [
+      {
+        key: "react",
+        label: "React",
+        icon: IconBrandReact,
+        className: "text-cyan-600 dark:text-cyan-400",
+      },
+      {
+        key: "reactnative",
+        label: "React Native",
+        icon: IconBrandReactNative,
+        className: "text-blue-600 dark:text-blue-400",
+      },
+      {
+        key: "expo",
+        label: "Expo",
+        icon: SiExpo,
+        className: "text-neutral-800 dark:text-neutral-200",
+      },
+      {
+        key: "typescript",
+        label: "TypeScript",
+        icon: IconBrandTypescript,
+        className: "text-blue-600 dark:text-blue-400",
+      },
+      {
+        key: "tailwind",
+        label: "TailwindCSS",
+        icon: IconBrandTailwind,
+        className: "text-teal-600 dark:text-teal-300",
+      },
+      {
+        key: "framer",
+        label: "Framer Motion",
+        icon: IconBrandFramerMotion,
+        className: "text-pink-600 dark:text-pink-400",
+      },
+      {
+        key: "threejs",
+        label: "Three.js",
+        icon: IconBrandThreejs,
+        className: "text-indigo-600 dark:text-indigo-400",
+      },
+      {
+        key: "javascript",
+        label: "JavaScript",
+        icon: IconBrandJavascript,
+        className: "text-amber-500 dark:text-yellow-300",
+      },
+      {
+        key: "html",
+        label: "HTML",
+        icon: IconBrandHtml5,
+        className: "text-orange-600 dark:text-orange-400",
+      },
+      {
+        key: "css",
+        label: "CSS",
+        icon: IconBrandCss3,
+        className: "text-blue-600 dark:text-blue-400",
+      },
+    ],
+  },
+  {
+    title: "Backend & Cloud",
+    items: [
+      {
+        key: "nodejs",
+        label: "Node.js",
+        icon: IconBrandNodejs,
+        className: "text-emerald-600 dark:text-emerald-400",
+      },
+      {
+        key: "expressjs",
+        label: "Express.js",
+        icon: SiExpress,
+        className: "text-neutral-700 dark:text-neutral-300",
+      },
+      {
+        key: "mongodb",
+        label: "MongoDB",
+        icon: IconBrandMongodb,
+        className: "text-emerald-600 dark:text-emerald-500",
+      },
+      {
+        key: "awsec2",
+        label: "AWS EC2",
+        icon: IconBrandAws,
+        className: "text-amber-600 dark:text-orange-400",
+      },
+    ],
   },
 ];

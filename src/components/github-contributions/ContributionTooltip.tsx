@@ -40,7 +40,7 @@ export const ContributionTooltip: React.FC<ContributionTooltipProps> = ({
   const bubbleLeft = measured
     ? Math.min(
         Math.max(tooltip.x - size.w / 2, MARGIN),
-        Math.max(vw - size.w - MARGIN, MARGIN)
+        Math.max(vw - size.w - MARGIN, MARGIN),
       )
     : tooltip.x;
 
@@ -71,13 +71,13 @@ export const ContributionTooltip: React.FC<ContributionTooltipProps> = ({
             ? "translate-y-0 scale-100 opacity-100"
             : cn(
                 "scale-95 opacity-0",
-                flip ? "-translate-y-1" : "translate-y-1"
-              )
+                flip ? "-translate-y-1" : "translate-y-1",
+              ),
         )}
       >
         <div
           ref={bubbleRef}
-          className="border-border/70 bg-background/95 text-foreground flex max-w-[70vw] items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap shadow-md backdrop-blur-md"
+          className="border-border/70 bg-background/95 text-foreground flex max-w-[70vw] items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap shadow-md backdrop-blur-md"
         >
           <span className="text-foreground truncate font-semibold">
             {tooltip.title}
@@ -95,13 +95,13 @@ export const ContributionTooltip: React.FC<ContributionTooltipProps> = ({
           <div
             className={cn(
               "border-border/70 bg-background/95 absolute size-1.5 -translate-x-1/2 rotate-45 backdrop-blur-md",
-              flip ? "-top-1 border-t border-l" : "-bottom-1 border-r border-b"
+              flip ? "-top-1 border-t border-l" : "-bottom-1 border-r border-b",
             )}
             style={{ left: arrowLeft }}
           />
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };

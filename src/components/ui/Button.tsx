@@ -1,8 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children?: React.ReactNode;
   className?: string;
   variant?: "default" | "outline" | "ghost" | "social";
@@ -42,9 +41,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) => {
     const baseClasses = [
-      "inline-flex items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none select-none cursor-pointer",
+      "inline-flex items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none select-none cursor-pointer",
       "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-      "active:scale-[0.98]",
+      "active:scale-[0.97]",
       "disabled:pointer-events-none disabled:opacity-50",
       "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",

@@ -22,13 +22,14 @@ export const Experience = () => {
     >
       <motion.h2
         id="experience-heading"
-        className="text-foreground text-2xl font-semibold"
+        className="text-foreground flex items-baseline gap-2.5 text-2xl font-semibold tracking-tight"
         tabIndex={0}
         initial={fadeInUpInitial}
         whileInView={fadeInUpAnimate}
         viewport={DEFAULT_VIEWPORT}
         transition={getFadeInUpTransition(0.04)}
       >
+        <span className="text-muted-foreground text-xs font-normal">02</span>
         Experience
       </motion.h2>
       <motion.ul
@@ -58,7 +59,7 @@ export const Experience = () => {
           whileInView={fadeInUpAnimate}
           viewport={DEFAULT_VIEWPORT}
           transition={getFadeInUpTransition(
-            0.12 + experience.length * ANIMATION_CONFIG.staggerStep
+            0.12 + experience.length * ANIMATION_CONFIG.staggerStep,
           )}
         >
           <Button
@@ -73,4 +74,3 @@ export const Experience = () => {
     </section>
   );
 };
-
