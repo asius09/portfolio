@@ -21,7 +21,7 @@ export const Education = () => {
         viewport={DEFAULT_VIEWPORT}
         transition={getFadeInUpTransition(0.04)}
       >
-        <span className="text-muted-foreground text-xs font-normal">05</span>
+        <span className="text-muted-foreground text-xs font-normal">06</span>
         Education
       </motion.h2>
       <motion.div

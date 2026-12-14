@@ -1,6 +1,6 @@
 import { IconBrandGithubFilled, IconArrowUpRight } from "@tabler/icons-react";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "./ui/Button";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -69,6 +69,104 @@ const ProjectLinks = ({
     )}
   </div>
 );
+
+const ProjectMicroDemo = ({ name }: { name: string }) => {
+  const [step, setStep] = useState(0);
+  const [yamlMode, setYamlMode] = useState(false);
+
+  if (name === "BabySteps") {
+    const steps = ["Slot Locked", "Webhook Verified", "Booking Committed"];
+    return (
+      <div className="border-border/60 bg-background/50 mt-2.5 rounded-lg border p-2">
+        <div className="mb-1.5 flex items-center justify-between text-[10px]">
+          <span className="text-muted-foreground font-medium">
+            Under the Hood · Idempotency
+          </span>
+          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            {steps[step]}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1">
+          {steps.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setStep(idx)}
+              className={cn(
+                "cursor-pointer truncate rounded px-1.5 py-1 text-[10px] font-medium transition-colors",
+                step === idx
+                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950"
+                  : "text-muted-foreground hover:text-foreground bg-neutral-200/60 dark:bg-neutral-800/80",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (name.startsWith("Resume Zero")) {
+    return (
+      <div className="border-border/60 bg-background/50 mt-2.5 rounded-lg border p-2">
+        <div className="mb-1.5 flex items-center justify-between text-[10px]">
+          <span className="text-muted-foreground font-medium">
+            Under the Hood · 0ms Sync
+          </span>
+          <button
+            type="button"
+            onClick={() => setYamlMode((v) => !v)}
+            className="border-border/80 bg-card text-foreground hover:bg-background-hover cursor-pointer rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors"
+          >
+            {yamlMode ? "YAML AST" : "Form State"}
+          </button>
+        </div>
+        <code className="text-muted-foreground block truncate text-[10px]">
+          {yamlMode
+            ? "role: Full-Stack AI Engineer"
+            : '{ role: "Full-Stack AI Engineer" }'}
+        </code>
+      </div>
+    );
+  }
+
+  if (name === "StyleSnap AI") {
+    const stages = ["Image Optimize", "Vision Inference", "Styled Output"];
+    return (
+      <div className="border-border/60 bg-background/50 mt-2.5 rounded-lg border p-2">
+        <div className="mb-1.5 flex items-center justify-between text-[10px]">
+          <span className="text-muted-foreground font-medium">
+            Under the Hood · Pipeline
+          </span>
+          <span className="text-foreground text-[10px] font-medium">
+            Step {step + 1}/3
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1">
+          {stages.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setStep(idx)}
+              className={cn(
+                "cursor-pointer truncate rounded px-1.5 py-1 text-[10px] font-medium transition-colors",
+                step === idx
+                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950"
+                  : "text-muted-foreground hover:text-foreground bg-neutral-200/60 dark:bg-neutral-800/80",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+};
 
 export const ProjectCard = (
   project: Project & {
@@ -157,6 +255,8 @@ export const ProjectCard = (
 
           <ProjectLinks project={project} isList={isList} />
         </div>
+
+        {!isList && <ProjectMicroDemo name={project.name} />}
 
         <div
           className={cn(

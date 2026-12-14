@@ -16,8 +16,8 @@ export interface ExperiencePosition {
     | "Contract"
     | "Freelance"
     | "Other";
-  start: string; // ISO date or "YYYY-MM-DD"
-  end?: string; // ISO date or "YYYY-MM-DD" or "Present"
+  start: string;
+  end?: string;
   status: "active" | "past" | "ongoing";
   bulletPoints: ExperienceBullet[];
 }
@@ -35,6 +35,52 @@ export interface ExperienceCompany {
 }
 
 export const experience: ExperienceCompany[] = [
+  {
+    companyName: "Babysteps",
+    status: "active",
+    companyDisplay: {
+      logoUrl: "/babysteps.png",
+      websiteUrl: "https://www.babysteps.world",
+      displayName: "Babysteps",
+    },
+    techBadges: [
+      "React",
+      "React Native",
+      "Express",
+      "Payload CMS",
+      "TypeScript",
+      "Monorepo",
+      "AWS",
+      "Docker",
+      "Nginx",
+      "CI/CD",
+      "Git",
+    ],
+    positions: [
+      {
+        icon: IoCodeSlashOutline,
+        role: "Full-Stack Developer",
+        employmentType: "Full-time",
+        start: "2025-09-15",
+        end: "Present",
+        status: "active",
+        bulletPoints: [
+          {
+            content:
+              "**Core v1 APIs:** Architected `api.babysteps.world` endpoints with strict Zod validation and rate-safe queries.",
+          },
+          {
+            content:
+              "**Payment Concurrency:** Built idempotent Razorpay slot-booking flows preventing race-condition double bookings.",
+          },
+          {
+            content:
+              "**Mobile & Admin:** Shipped iOS/Android store builds and non-disruptive specialist review workflows.",
+          },
+        ],
+      },
+    ],
+  },
   {
     companyName: "Only2U Fashion",
     status: "past",
@@ -90,64 +136,6 @@ export const experience: ExperienceCompany[] = [
           {
             content:
               "Refactored reusable components, standardized folder structures, and improved overall code maintainability across frontend and backend systems.",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    companyName: "Babysteps",
-    status: "active",
-    companyDisplay: {
-      logoUrl: "/babysteps.png",
-      websiteUrl: "https://www.babysteps.world",
-      displayName: "Babysteps",
-    },
-    techBadges: [
-      "React",
-      "React Native",
-      "Express",
-      "Payload CMS",
-      "TypeScript",
-      "Monorepo",
-      "AWS",
-      "Docker",
-      "Nginx",
-      "CI/CD",
-      "Git",
-    ],
-    positions: [
-      {
-        icon: IoCodeSlashOutline,
-        role: "Full-Stack Developer",
-        employmentType: "Full-time",
-        start: "2025-09-15",
-        end: "Present",
-        status: "active",
-        bulletPoints: [
-          {
-            content:
-              "Architected and introduced the [Monorepo](https://monorepo.tools/) foundation across [companion](https://www.babysteps.world/), [mobile](https://testflight.apple.com/join/8QD6rj24), and [carehub](https://carehub.babysteps.world/) apps to unify codebase management.",
-          },
-          {
-            content:
-              "Built [Express](https://expressjs.com/) RESTful APIs and integrated [Payload CMS](https://payloadcms.com/) with secure **authentication**, learning advanced patterns on the go.",
-          },
-          {
-            content:
-              "Managed real-world **production recoveries** and engineered `ErrorBoundary` systems to resolve critical runtime failures and incorrect code pushes.",
-          },
-          {
-            content:
-              "Optimized [AWS EC2](https://aws.amazon.com/ec2/) instances for cost-efficiency and implemented [Docker](https://www.docker.com/) + [Nginx](https://nginx.org/) for robust CI/CD flows.",
-          },
-          {
-            content:
-              "Delivered core features in a **fast-paced environment**, refactoring legacy modules to improve overall performance and code maintainability.",
-          },
-          {
-            content:
-              "Maintained clean Git history via advanced **cherry-picking** and authored technical docs for **CI/CD** pipelines and deployment scripts.",
           },
         ],
       },

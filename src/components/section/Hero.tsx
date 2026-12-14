@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import { socials } from "@/data/social";
 import { motion } from "motion/react";
@@ -13,6 +14,7 @@ import {
   IconMail,
 } from "@tabler/icons-react";
 import { DottedWordmark } from "../DottedWordmark";
+import { CommandPalette } from "../CommandPalette";
 
 import {
   ANIMATION_CONFIG,
@@ -26,6 +28,8 @@ import {
 } from "@/lib/animations";
 
 export const Hero = () => {
+  const [commandOpen, setCommandOpen] = useState(false);
+
   return (
     <section
       className="flex flex-col items-center justify-start"
@@ -63,6 +67,22 @@ export const Hero = () => {
           >
             Full-Stack AI Engineer · New Delhi, India
           </motion.span>
+          <motion.div
+            initial={fadeInUpInitial}
+            whileInView={fadeInUpAnimate}
+            viewport={DEFAULT_VIEWPORT}
+            transition={getFadeInUpTransition(
+              ANIMATION_CONFIG.hero.profile + 0.06,
+            )}
+            className="border-border/80 bg-card/60 text-foreground/85 mt-2 inline-flex items-center gap-2 rounded-full border px-2.5 py-0.5 text-[11px] font-medium dark:border-neutral-800"
+          >
+            <span className="relative flex size-1.5" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+            </span>
+            Shipping Production Systems · Open to Full-Time (Remote /
+            Relocation)
+          </motion.div>
         </div>
 
         <motion.nav
@@ -107,6 +127,36 @@ export const Hero = () => {
               </Tooltip>
             </motion.div>
           ))}
+          <motion.div
+            initial={microInitial}
+            whileInView={microAnimate}
+            viewport={DEFAULT_VIEWPORT}
+            transition={getMicroTransition(
+              ANIMATION_CONFIG.hero.socials +
+                socials.length * ANIMATION_CONFIG.microStaggerStep,
+            )}
+          >
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="social"
+                  size="icon-sm"
+                  className="group"
+                  asChild
+                >
+                  <Link
+                    href="https://wa.me/919315405304"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="WhatsApp"
+                  >
+                    <IconBrandWhatsapp className="text-foreground size-4 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">WhatsApp</TooltipContent>
+            </Tooltip>
+          </motion.div>
         </motion.nav>
       </header>
 
@@ -121,51 +171,50 @@ export const Hero = () => {
       >
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            href="https://wa.me/919315405304"
+            href="/bobby.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white shadow-xs transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-neutral-800 active:scale-[0.97] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
-            <IconBrandWhatsapp
-              className="size-4 text-emerald-400 dark:text-emerald-600"
+            <IconFileDescription className="size-4" aria-hidden="true" />
+            Resume
+            <IconArrowUpRight
+              className="size-3.5 opacity-60"
               aria-hidden="true"
             />
-            WhatsApp
           </Link>
 
-          <Button
-            variant="outline"
-            asChild
-            className="border-border/80 bg-background/60 hover:bg-background-hover/60 h-9 rounded-lg px-3.5 text-sm font-medium"
-          >
-            <Link href="/bobby.pdf" target="_blank" rel="noopener noreferrer">
-              <IconFileDescription className="size-4" aria-hidden="true" />
-              Resume
-              <IconArrowUpRight
-                className="size-3.5 opacity-60"
-                aria-hidden="true"
-              />
+          <div className="text-muted-foreground flex items-center gap-1.5 px-1 text-xs sm:text-sm">
+            <IconMail
+              className="text-foreground/60 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <Link
+              href="mailto:itsmeasius@gmail.com"
+              className="hover:text-foreground underline-offset-4 transition-colors hover:underline"
+            >
+              itsmeasius@gmail.com
             </Link>
-          </Button>
+            <CopyButton
+              value="itsmeasius@gmail.com"
+              className="opacity-65 hover:opacity-100 md:opacity-65"
+            />
+          </div>
         </div>
 
-        <div className="text-muted-foreground flex items-center gap-1.5 pr-0.5 text-xs sm:text-sm">
-          <IconMail
-            className="text-foreground/60 size-4 shrink-0"
-            aria-hidden="true"
-          />
-          <Link
-            href="mailto:itsmeasius@gmail.com"
-            className="hover:text-foreground underline-offset-4 transition-colors hover:underline"
-          >
-            itsmeasius@gmail.com
-          </Link>
-          <CopyButton
-            value="itsmeasius@gmail.com"
-            className="opacity-65 hover:opacity-100 md:opacity-65"
-          />
-        </div>
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          className="border-border/80 bg-background/60 text-muted-foreground hover:text-foreground hidden cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors sm:inline-flex"
+        >
+          <span>Press</span>
+          <kbd className="border-border text-foreground rounded border px-1 py-0.5 text-[10px]">
+            ⌘K
+          </kbd>
+        </button>
       </motion.section>
+
+      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
     </section>
   );
 };

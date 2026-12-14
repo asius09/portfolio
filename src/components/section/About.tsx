@@ -8,6 +8,21 @@ import {
   DEFAULT_VIEWPORT,
 } from "@/lib/animations";
 
+const TELEMETRY_ITEMS = [
+  {
+    metric: "0 → 2 Mobile Stores",
+    detail: "Production iOS App Store & Google Play releases",
+  },
+  {
+    metric: "Idempotent Checkout",
+    detail: "Zero double-bookings on Razorpay slot webhooks",
+  },
+  {
+    metric: "Local-First Engine",
+    detail: "Bidirectional YAML/Zustand sync + client PDF render",
+  },
+] as const;
+
 export const About = () => {
   return (
     <section id="about-section" className="mt-12 w-full">
@@ -19,8 +34,9 @@ export const About = () => {
         transition={getFadeInUpTransition(ANIMATION_CONFIG.about.heading)}
       >
         <span className="text-muted-foreground text-xs font-normal">01</span>
-        About
+        Telemetry &amp; Proof of Work
       </motion.h2>
+
       <motion.p
         className="text-foreground/90 mt-3 text-sm leading-relaxed font-normal text-balance"
         initial={fadeInUpInitial}
@@ -31,11 +47,12 @@ export const About = () => {
             ANIMATION_CONFIG.about.paragraphStep * 1,
         )}
       >
-        Hi, I’m Bobby — a full-stack AI engineer turning 1 AM ideas into
-        production web, mobile, and agentic systems.
+        Full-stack AI engineer building payment-critical APIs, mobile apps, and
+        local-first tools that survive real traffic.
       </motion.p>
-      <motion.p
-        className="text-muted-foreground mt-2.5 text-sm leading-relaxed font-normal"
+
+      <motion.div
+        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
         initial={fadeInUpInitial}
         whileInView={fadeInUpAnimate}
         viewport={DEFAULT_VIEWPORT}
@@ -44,10 +61,20 @@ export const About = () => {
             ANIMATION_CONFIG.about.paragraphStep * 2,
         )}
       >
-        I build crisp interfaces with Next.js, React Native, and Motion, backed
-        by Express, PostgreSQL, AWS, and autonomous AI agent workflows—focused
-        on clean systems that hold up in production.
-      </motion.p>
+        {TELEMETRY_ITEMS.map((item) => (
+          <div
+            key={item.metric}
+            className="border-border/70 bg-card/40 hover:border-border rounded-xl border p-3.5 transition-colors duration-150 dark:border-neutral-800/80 dark:hover:border-neutral-700"
+          >
+            <p className="text-foreground text-sm font-semibold tracking-tight">
+              {item.metric}
+            </p>
+            <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+              {item.detail}
+            </p>
+          </div>
+        ))}
+      </motion.div>
     </section>
   );
 };

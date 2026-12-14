@@ -19,7 +19,7 @@ export const ExperienceCard = (company: ExperienceCompany) => {
   const { companyName, companyDisplay, positions } = company;
   const logoUrl = companyDisplay.logoUrl || "/chatgpt.png";
   const companyUrl = companyDisplay.websiteUrl;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(company.status === "active");
   const [showAllTech, setShowAllTech] = useState(false);
   const firstPosition = positions[0];
   const visibleTech =

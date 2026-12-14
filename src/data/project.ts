@@ -17,7 +17,7 @@ export const projects: Project[] = [
   {
     name: "BabySteps",
     description:
-      "A modern health-tech platform helping couples through pre-pregnancy, pregnancy, and parenting journeys with guidance, tracking, Medical & non-medical Specialist connectivity, and AI-assisted experiences across web and mobile.",
+      "Production parenting platform, v1 APIs & Razorpay booking engine.",
     features: [
       "Worked on production-level web and mobile applications",
       "Built and improved onboarding and user experience flows",
@@ -84,7 +84,7 @@ export const projects: Project[] = [
   {
     name: "StyleSnap AI",
     description:
-      "AI-powered image styling platform that transforms photos into visually unique artistic outputs using modern generative AI workflows.",
+      "Low-latency AI visual styling app with mobile-first inference pipeline.",
     features: [
       "Upload and preview images instantly",
       "AI-powered image style generation",
@@ -144,7 +144,7 @@ export const projects: Project[] = [
   {
     name: "Resume Zero: A local resume builder",
     description:
-      "Minimal resume builder focused on speed, simplicity, and clean PDF generation with a distraction-free editing experience.",
+      "Local-first resume builder with bidirectional YAML/form sync & PDF engine.",
     features: [
       "Real-time resume editing and preview",
       "Minimal and clean writing-focused interface",
