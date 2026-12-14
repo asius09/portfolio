@@ -1,0 +1,39 @@
+# AGENTS.md
+
+## Stack and layout
+
+- Single Next.js 16 App Router app: React 19, Tailwind 4, Turbopack. No monorepo.
+- `@/*` maps to `src/*` (`tsconfig.json`).
+- `src/app/page.tsx` is `"use client"`. Sections live in `src/components/section/*`; content data lives in `src/data/*`.
+- `src/components/GithubContributionCard.tsx` is a barrel. Edit the real component at `src/components/github-contributions/GithubContributionCard.tsx`.
+- `src/components/github-contributions/*` owns the contribution grid, theme configs, timeline, and `useContributionData`.
+- `src/app/opengraph-image.tsx` uses `runtime = "nodejs"` and reads fonts from `src/app/og-fonts/` via `process.cwd()`. Keep those fonts local.
+
+## Commands
+
+- `npm run dev` — `next dev --turbopack`.
+- `npm run build` — runs `build:registry` first, then `next build --turbopack`. `next build` alone skips registry generation.
+- `npm run lint` — `eslint`. Baseline has 1 warning at `src/app/layout.tsx:109` (`@next/next/next-script-for-ga`) and no errors.
+- `npx tsc --noEmit` — no `typecheck` script exists.
+- `npm run prettier` — check only. The repo-wide check currently fails on many existing files. Do not run `prettier:fix` across the repo; format only files you touch. Prettier uses `prettier-plugin-tailwindcss`.
+- No test script and no CI workflow. Verify with lint, typecheck, targeted Prettier, then `npm run build`.
+- `package.json` declares yarn 1.22.22, but `package-lock.json` is present. The npm scripts above are the verified path.
+
+## Generated registry
+
+- `npm run build:registry` writes tracked `public/r/github-contribution-card.json` from `scripts/build-registry.mjs`. Do not hand-edit the JSON.
+- The generator reads `src/components/GithubContributionCard.tsx` and applies literal string replacements. That file is now a two-line re-export, so the generated JSON currently contains only the re-export stub. Point the script at `src/components/github-contributions/GithubContributionCard.tsx` and update the replacement patterns before relying on the registry.
+- The generated JSON is not Prettier-clean; manual formatting gets overwritten on regeneration.
+
+## Contributions API and environment
+
+- `.env` is gitignored; `.example.env` documents `GITHUB_TOKEN`. The token is optional.
+- `src/app/api/github/contributions/route.ts` reads `GITHUB_TOKEN` at module load, queries GitHub GraphQL for `asius09` with 1-hour revalidation, and falls back to scraping `github.com/users/asius09/contributions`.
+- `useContributionData.ts` aborts after 6 seconds and falls back to `src/data/contributionsFallback.json`. Update that JSON when the data shape changes.
+- Restart the dev server after changing `.env`; the route captures the token at import time.
+
+## Docs and UI guidance
+
+- `README.md` is an unmodified Next.js starter doc: it says `app/page.tsx`, but the real entry is `src/app/page.tsx`. Trust `package.json` and the source tree.
+- `design.md` (lowercase) is the repo's UX checklist: 20 UX laws plus implementation requirements. Follow it for UI changes.
+- `src/app/robots.txt` and `src/app/sitemap.xml` currently override `robots.ts` and `sitemap.ts` in built output. Edit the static files unless intentionally replacing them.
