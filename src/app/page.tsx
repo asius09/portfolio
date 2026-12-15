@@ -8,11 +8,13 @@ import { Hero } from "@/components/section/Hero";
 import { Project } from "@/components/section/Project";
 import { Stack } from "@/components/section/Stack";
 import { GithubContributionCard } from "@/components/GithubContributionCard";
+import { SectionHighlighter } from "@/components/SectionHighlighter";
 
 export default function Home() {
   return (
     <div className="relative flex h-screen min-h-dvh items-start justify-center">
       <AppHeader />
+      <SectionHighlighter />
       <main className="mt-12 w-full max-w-3xl px-6">
         <Hero />
         <About />

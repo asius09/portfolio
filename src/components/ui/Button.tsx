@@ -1,7 +1,9 @@
 import * as React from "react";
+import { Button as UiButton } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children?: React.ReactNode;
   className?: string;
   variant?: "default" | "outline" | "ghost" | "social";
@@ -15,7 +17,7 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
   outline:
     "border border-border bg-transparent text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 active:bg-neutral-200 dark:active:bg-neutral-700 transition-colors",
   ghost:
-    "bg-transparent text-foreground hover:bg-mute active:bg-neutral-200 dark:active:bg-neutral-700 transition-colors",
+    "border-0 bg-transparent text-foreground hover:bg-mute active:bg-neutral-200 dark:active:bg-neutral-700 transition-colors",
   social:
     "border-border/70 text-foreground bg-neutral-100 shadow-xs dark:border-white/10 dark:bg-neutral-800 transition-all duration-150 border",
 };
@@ -71,15 +73,18 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     return (
-      <button
+      <UiButton
         ref={ref}
         tabIndex={tabIndex}
         className={compClass}
         data-shadow="button-outline"
         {...props}
+        onClick={
+          props.onClick as React.ComponentProps<typeof UiButton>["onClick"]
+        }
       >
         {children}
-      </button>
+      </UiButton>
     );
   },
 );

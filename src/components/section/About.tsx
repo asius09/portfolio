@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "motion/react";
+import { IconArrowRight } from "@tabler/icons-react";
 import {
   ANIMATION_CONFIG,
   fadeInUpInitial,
@@ -66,8 +67,16 @@ export const About = () => {
             key={item.metric}
             className="border-border/70 bg-card/40 hover:border-border rounded-xl border p-3.5 transition-colors duration-150 dark:border-neutral-800/80 dark:hover:border-neutral-700"
           >
-            <p className="text-foreground text-sm font-semibold tracking-tight">
-              {item.metric}
+            <p className="text-foreground flex items-center gap-1 text-sm font-semibold tracking-tight">
+              {item.metric === "0 → 2 Mobile Stores" ? (
+                <>
+                  <span>0</span>
+                  <IconArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>2 Mobile Stores</span>
+                </>
+              ) : (
+                item.metric
+              )}
             </p>
             <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
               {item.detail}

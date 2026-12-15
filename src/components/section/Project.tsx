@@ -4,6 +4,7 @@ import { ProjectCard } from "../ProjectCard";
 import { Button } from "../ui/Button";
 import { projects } from "@/data/project";
 import { motion } from "motion/react";
+import { Tabs, TabsList, TabsTab } from "@ui-sdk/react/tabs";
 import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
@@ -51,43 +52,47 @@ export const Project = () => {
           Projects
         </h2>
 
-        <div
-          role="tablist"
-          aria-label="Project view"
-          className="border-border/50 bg-card relative flex shrink-0 items-center gap-0.5 rounded-md border p-0.5 shadow-xs dark:border-white/10 dark:bg-neutral-900"
+        <Tabs
+          value={viewMode}
+          onValueChange={(v) => {
+            if (v === "grid" || v === "list") setViewMode(v);
+          }}
         >
-          {(["grid", "list"] as const).map((mode) => {
-            const selected = viewMode === mode;
-            return (
-              <button
-                key={mode}
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setViewMode(mode)}
-                aria-label={`${mode === "grid" ? "Grid" : "List"} view`}
-                className={cn(
-                  "relative z-10 cursor-pointer rounded p-1.5 transition-colors",
-                  selected
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {selected && (
-                  <motion.span
-                    layoutId="active-view-tab"
-                    transition={LAYOUT_TRANSITION}
-                    className="absolute inset-0 -z-10 rounded bg-neutral-200/60 dark:bg-neutral-800"
-                  />
-                )}
-                {mode === "grid" ? (
-                  <IconLayoutGrid className="size-3.5" aria-hidden />
-                ) : (
-                  <IconList className="size-3.5" aria-hidden />
-                )}
-              </button>
-            );
-          })}
-        </div>
+          <TabsList
+            aria-label="Project view"
+            className="border-border/50 bg-card relative flex shrink-0 items-center gap-0.5 rounded-md border p-0.5 shadow-xs dark:border-white/10 dark:bg-neutral-900 [&::after]:hidden"
+          >
+            {(["grid", "list"] as const).map((mode) => {
+              const selected = viewMode === mode;
+              return (
+                <TabsTab
+                  key={mode}
+                  value={mode}
+                  aria-label={`${mode === "grid" ? "Grid" : "List"} view`}
+                  className={cn(
+                    "relative z-10 mb-0 cursor-pointer rounded border-0 p-1.5 transition-colors",
+                    selected
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="active-view-tab"
+                      transition={LAYOUT_TRANSITION}
+                      className="absolute inset-0 -z-10 rounded bg-neutral-200/60 dark:bg-neutral-800"
+                    />
+                  )}
+                  {mode === "grid" ? (
+                    <IconLayoutGrid className="size-3.5" aria-hidden />
+                  ) : (
+                    <IconList className="size-3.5" aria-hidden />
+                  )}
+                </TabsTab>
+              );
+            })}
+          </TabsList>
+        </Tabs>
       </div>
 
       {/*

@@ -37,3 +37,7 @@
 - `README.md` is an unmodified Next.js starter doc: it says `app/page.tsx`, but the real entry is `src/app/page.tsx`. Trust `package.json` and the source tree.
 - `design.md` (lowercase) is the repo's UX checklist: 20 UX laws plus implementation requirements. Follow it for UI changes.
 - `src/app/robots.txt` and `src/app/sitemap.xml` currently override `robots.ts` and `sitemap.ts` in built output. Edit the static files unless intentionally replacing them.
+
+## ui-sdk
+
+Before using ui-sdk, follow the ui-sdk skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.

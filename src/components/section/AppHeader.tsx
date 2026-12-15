@@ -80,14 +80,15 @@ export const AppHeader = () => {
           </AnimatePresence>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={() => setCommandOpen(true)}
             aria-label="Open command palette"
-            className="border-border bg-card/70 text-muted-foreground hover:text-foreground hidden cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors sm:inline-flex"
+            className="border-border text-muted-foreground hover:text-foreground hidden w-auto border px-2 text-xs sm:inline-flex"
           >
-            <kbd className="text-foreground text-[11px]">⌘K</kbd>
-          </button>
+            ⌘K
+          </Button>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -102,7 +103,7 @@ export const AppHeader = () => {
                   rel="noopener noreferrer"
                   aria-label="GitHub Portfolio"
                 >
-                  <IconBrandGithubFilled className="text-foreground size-5" />
+                  <IconBrandGithubFilled className="text-foreground size-4" />
                 </Link>
               </Button>
             </TooltipTrigger>

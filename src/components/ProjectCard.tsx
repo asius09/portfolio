@@ -115,7 +115,7 @@ export const ProjectCard = (
           src={project.image}
           alt={`Screenshot of ${project.name}`}
           fill
-          className="object-cover"
+          className="object-cover grayscale transition-[filter] duration-200 group-hover:grayscale-0"
           sizes="(max-width: 768px) 100vw, 400px"
           priority
         />

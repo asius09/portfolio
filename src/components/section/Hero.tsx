@@ -12,6 +12,7 @@ import {
   IconBrandWhatsapp,
   IconFileDescription,
   IconMail,
+  IconMapPin,
 } from "@tabler/icons-react";
 
 import {
@@ -60,7 +61,7 @@ export const Hero = () => {
             )}
             className="text-muted-foreground mt-1 text-sm font-normal"
           >
-            Full-Stack AI Engineer · New Delhi, India
+            Full-Stack AI Engineer
           </motion.span>
           <motion.div
             initial={fadeInUpInitial}
@@ -163,7 +164,7 @@ export const Hero = () => {
         viewport={DEFAULT_VIEWPORT}
         transition={getFadeInUpTransition(ANIMATION_CONFIG.hero.keyPoints)}
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/bobby.pdf"
             target="_blank"
@@ -177,6 +178,14 @@ export const Hero = () => {
               aria-hidden="true"
             />
           </Link>
+
+          <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs sm:text-sm">
+            <IconMapPin
+              className="text-foreground/60 size-3.5 shrink-0"
+              aria-hidden="true"
+            />
+            New Delhi, India
+          </span>
         </div>
 
         <div className="text-muted-foreground flex items-center gap-1.5 px-1 text-xs sm:text-sm">
@@ -186,7 +195,7 @@ export const Hero = () => {
           />
           <Link
             href="mailto:itsmeasius@gmail.com"
-            className="hover:text-foreground underline-offset-4 transition-colors hover:underline"
+            className="text-foreground/80 hover:text-foreground underline-offset-4 transition-colors hover:underline"
           >
             itsmeasius@gmail.com
           </Link>

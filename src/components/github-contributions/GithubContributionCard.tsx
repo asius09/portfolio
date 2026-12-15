@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useInView } from "motion/react";
+import { motion, useInView } from "motion/react";
+import {
+  ANIMATION_CONFIG,
+  DEFAULT_VIEWPORT,
+  fadeInUpAnimate,
+  fadeInUpInitial,
+  getFadeInUpTransition,
+} from "@/lib/animations";
 import { cn } from "cn";
 import { THEMES } from "./constants";
 import { useContributionData } from "./useContributionData";
@@ -41,7 +48,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
     setMounted(true);
     try {
       const stored = localStorage.getItem(
-        "github-contributions-view"
+        "github-contributions-view",
       ) as ContributionViewMode | null;
       if (stored === "timeline" || stored === "grid") {
         setViewMode(stored);
@@ -83,7 +90,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
         localStorage.setItem("github-contributions-view", mode);
       } catch {}
     },
-    [onViewChange, viewMode]
+    [onViewChange, viewMode],
   );
 
   const handleThemeChange = useCallback(
@@ -93,7 +100,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
       onThemeChange?.(next);
       setIsPopoverOpen(false);
     },
-    [onThemeChange]
+    [onThemeChange],
   );
 
   useEffect(() => {
@@ -108,7 +115,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
       target: HTMLElement,
       title: string,
       count: number,
-      activeDays?: number
+      activeDays?: number,
     ) => {
       const targetRect = target.getBoundingClientRect();
       setTooltip({
@@ -121,7 +128,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
         activeDays,
       });
     },
-    []
+    [],
   );
 
   const hideTooltip = useCallback(() => {
@@ -160,11 +167,15 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
   const waveInitialState = waveKey > 0 ? "themeShift" : "hidden";
 
   return (
-    <section
+    <motion.section
       ref={sectionRef}
       id="github-contributions-section"
       aria-label="GitHub Contributions"
       tabIndex={-1}
+      initial={fadeInUpInitial}
+      whileInView={fadeInUpAnimate}
+      viewport={DEFAULT_VIEWPORT}
+      transition={getFadeInUpTransition(ANIMATION_CONFIG.github)}
       onKeyDown={(e) => {
         if (e.key === "Escape") setActiveWeekNumber(null);
       }}
@@ -197,7 +208,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
                     "col-start-1 row-start-1 w-full min-w-0 pt-1.5 pb-1 select-none",
                     viewMode === "timeline"
                       ? "relative opacity-100"
-                      : "invisible absolute inset-x-0 top-0 opacity-0"
+                      : "invisible absolute inset-x-0 top-0 opacity-0",
                   )}
                   aria-hidden={viewMode !== "timeline"}
                 >
@@ -222,7 +233,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
                     "col-start-1 row-start-1 w-full min-w-0 pt-1.5 pb-1 select-none",
                     viewMode === "grid"
                       ? "relative opacity-100"
-                      : "invisible absolute inset-x-0 top-0 opacity-0"
+                      : "invisible absolute inset-x-0 top-0 opacity-0",
                   )}
                   aria-hidden={viewMode !== "grid"}
                 >
@@ -251,6 +262,6 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
           />
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 };

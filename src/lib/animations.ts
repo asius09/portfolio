@@ -5,16 +5,19 @@ import type { Transition } from "motion/react";
  * Single source of truth for timings, easing, offsets, and section sequence delays.
  */
 export const ANIMATION_CONFIG = {
-  duration: 0.28,
-  microDuration: 0.18,
+  duration: 0.42,
+  microDuration: 0.28,
 
   ease: [0.23, 1, 0.32, 1] as const,
 
-  y: 10,
-  microY: 4,
+  y: 12,
+  microY: 6,
 
-  staggerStep: 0.03,
-  microStaggerStep: 0.02,
+  blur: "6px",
+  microBlur: "4px",
+
+  staggerStep: 0.04,
+  microStaggerStep: 0.03,
 
   // Reading order sequence for above-the-fold content
   hero: {
@@ -27,6 +30,7 @@ export const ANIMATION_CONFIG = {
     heading: 0.16,
     paragraphStep: 0.03,
   },
+  github: 0.24,
 } as const;
 
 export const DEFAULT_VIEWPORT = {
@@ -38,11 +42,13 @@ export const DEFAULT_VIEWPORT = {
 export const fadeInUpInitial = {
   y: ANIMATION_CONFIG.y,
   opacity: 0,
+  filter: `blur(${ANIMATION_CONFIG.blur})`,
 };
 
 export const fadeInUpAnimate = {
   y: 0,
   opacity: 1,
+  filter: "blur(0px)",
 };
 
 export const getFadeInUpTransition = (
@@ -59,12 +65,14 @@ export const microInitial = {
   scale: 0.96,
   opacity: 0,
   y: ANIMATION_CONFIG.microY,
+  filter: `blur(${ANIMATION_CONFIG.microBlur})`,
 };
 
 export const microAnimate = {
   scale: 1,
   opacity: 1,
   y: 0,
+  filter: "blur(0px)",
 };
 
 export const getMicroTransition = (

@@ -14,6 +14,8 @@
   "dependencies": {
     "@lobehub/icons": "^2.30.0",
     "@tabler/icons-react": "^3.35.0",
+    "@ui-sdk/core": "^0.1.0-beta.25",
+    "@ui-sdk/react": "^0.1.0-beta.25",
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "cn": "^0.2.6",

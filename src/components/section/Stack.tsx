@@ -84,7 +84,7 @@ export const Stack = () => {
                         />
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent side="bottom" className="z-10000">
+                    <TooltipContent side="top" className="z-50">
                       {label}
                     </TooltipContent>
                   </Tooltip>
