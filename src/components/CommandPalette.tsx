@@ -18,6 +18,7 @@ import {
   IconSun,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import { CONTACT_EMAIL } from "@/data/contact";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -43,15 +44,15 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
     () => [
       {
         id: "copy-email",
-        label: copiedEmail ? "Copied itsmeasius@gmail.com" : "Copy Email",
-        hint: "itsmeasius@gmail.com",
+        label: copiedEmail ? `Copied ${CONTACT_EMAIL}` : "Copy Email",
+        hint: CONTACT_EMAIL,
         icon: copiedEmail ? (
           <IconCheck className="size-4 text-emerald-500" aria-hidden="true" />
         ) : (
           <IconCopy className="size-4" aria-hidden="true" />
         ),
         run: () => {
-          navigator.clipboard.writeText("itsmeasius@gmail.com");
+          navigator.clipboard.writeText(CONTACT_EMAIL);
           setCopiedEmail(true);
           setTimeout(() => {
             setCopiedEmail(false);

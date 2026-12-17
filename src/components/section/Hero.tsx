@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { socials } from "@/data/social";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/data/contact";
 import { motion } from "motion/react";
 import { CopyButton } from "../ui/CopyButton";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../ui/Tooltip";
@@ -194,13 +195,13 @@ export const Hero = () => {
             aria-hidden="true"
           />
           <Link
-            href="mailto:itsmeasius@gmail.com"
+            href={CONTACT_MAILTO}
             className="text-foreground/80 hover:text-foreground underline-offset-4 transition-colors hover:underline"
           >
-            itsmeasius@gmail.com
+            {CONTACT_EMAIL}
           </Link>
           <CopyButton
-            value="itsmeasius@gmail.com"
+            value={CONTACT_EMAIL}
             className="opacity-65 hover:opacity-100 md:opacity-65"
           />
         </div>

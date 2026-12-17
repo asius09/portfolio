@@ -10,6 +10,7 @@ import {
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { Analytics } from "@vercel/analytics/react";
+import { CONTACT_EMAIL } from "@/data/contact";
 
 export const outfit = Outfit({
   variable: "--font-outfit",
@@ -146,7 +147,7 @@ export default function RootLayout({
               name: "Bobby",
               url: "https://asius.in",
               jobTitle: "Full Stack Developer",
-              email: "itsmeasius@gmail.com",
+              email: CONTACT_EMAIL,
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "New Delhi",

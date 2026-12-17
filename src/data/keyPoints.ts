@@ -7,6 +7,7 @@ import {
   IconWorld,
   IconFileDescription,
 } from "@tabler/icons-react";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "./contact";
 
 export const keyPoints = [
   {
@@ -40,10 +41,10 @@ export const keyPoints = [
   {
     icon: IconMail,
     iconClass: "text-yellow-400",
-    text: "itsmeasius@gmail.com",
+    text: CONTACT_EMAIL,
     type: "email",
-    href: "mailto:itsmeasius@gmail.com",
-    copyValue: "itsmeasius@gmail.com",
+    href: CONTACT_MAILTO,
+    copyValue: CONTACT_EMAIL,
   },
   {
     icon: IconWorld,
