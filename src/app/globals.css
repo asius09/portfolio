@@ -69,18 +69,18 @@
 }
 
 [data-theme="dark"] {
-  --background: theme(colors.neutral.950);
-  --background-hover: theme(colors.neutral.900);
-  --foreground: theme(colors.neutral.100);
-  --mute-foreground: theme(colors.neutral.400);
-  --mute: theme(colors.neutral.800);
-  --card: theme(colors.neutral.900);
+  --background: #101010;
+  --background-hover: #1d1d1d;
+  --foreground: #f4f4f4;
+  --mute-foreground: #b6b6b6;
+  --mute: #303030;
+  --card: #1d1d1d;
   --card-foreground: theme(colors.white);
   --accent: theme(colors.blue.400);
-  --accent-foreground: theme(colors.neutral.900);
-  --gradient-from: theme(colors.neutral.800);
-  --gradient-to: theme(colors.neutral.900);
-  --gradient-foreground: theme(colors.neutral.100);
+  --accent-foreground: #1d1d1d;
+  --gradient-from: #303030;
+  --gradient-to: #1d1d1d;
+  --gradient-foreground: #f4f4f4;
   --border: theme(colors.zinc.700);
   --border-hover: theme(colors.zinc.600);
 }

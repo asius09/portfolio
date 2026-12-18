@@ -9,15 +9,6 @@
 [data-playing] .swarm {
   display: block;
 }
-.quota {
-  position: absolute;
-  font: 500 11px/1.4 var(--mono);
-  padding: 4px 7px;
-  background: var(--paper);
-  color: var(--muted);
-  border: 1px solid var(--line);
-  white-space: nowrap;
-}
 [data-playing] .type-guides {
   inset: 0;
 }

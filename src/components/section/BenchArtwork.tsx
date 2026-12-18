@@ -1,3 +1,4 @@
+import { Inference } from "./Inference";
 import styles from "./Workbench.module.css";
 
 function Interface() {
@@ -67,7 +68,7 @@ function Interface() {
 
 function Processor() {
   return (
-    <g transform="translate(540 147)">
+    <g transform="translate(180 150)">
       {Array.from({ length: 4 }, (_, side) => (
         <g
           key={side}
@@ -153,48 +154,42 @@ function Processor() {
   );
 }
 
-export function BenchArtwork() {
+export function BenchArtwork({ index }: { index: number }) {
+  if (index === 2) return <Inference />;
+  const wire = ["M220 150H361", "M-1 150H361"][index];
   return (
     <svg
-      viewBox="0 0 1080 300"
+      viewBox="0 0 360 300"
       className={styles.art}
       fill="currentColor"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="pane-ink" x2=".8" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".02" />
-          <stop offset="1" stopColor="currentColor" stopOpacity=".31" />
-        </linearGradient>
-        <linearGradient id="photo-sky" x2=".2" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".1" />
-          <stop offset="1" stopColor="currentColor" stopOpacity=".66" />
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke="currentColor" strokeWidth=".8" opacity=".32">
-        {Array.from({ length: 7 }, (_, i) => (
-          <path
-            key={i}
-            d={`M245 ${98 + i * 12}H${323 + i * 4}l32 20H450M630 ${118 + i * 12}H${706 + i * 4}l32 -20H903`}
-          />
-        ))}
-        <path
-          strokeDasharray="3 6"
-          d="M0 154H1080M180 18V282M540 18V282M900 18V282"
-        />
-      </g>
-      <Interface />
-      <Processor />
-      <g
-        fill="none"
-        strokeWidth="3"
-        strokeLinecap="round"
-        className={styles.packet}
-      >
-        <path pathLength="1" d="M212 196H265L305 170H347L381 154H540" />
-        <path pathLength="1" d="M540 154H716L748 134H902" />
-        <path pathLength="1" d="M902 146H752L720 166H359L327 146H245L212 196" />
-      </g>
+      {index === 0 && (
+        <defs>
+          <linearGradient id="pane-ink" x2=".8" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".02" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".31" />
+          </linearGradient>
+          <linearGradient id="photo-sky" x2=".2" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".1" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".66" />
+          </linearGradient>
+        </defs>
+      )}
+      <path
+        d="M180 18V282"
+        stroke="currentColor"
+        opacity=".22"
+        strokeDasharray="2 5"
+      />
+      <path
+        className={styles.wire}
+        d={wire}
+        stroke="currentColor"
+        strokeOpacity=".45"
+      />
+      <path className={styles.packet} pathLength="1" d={wire} strokeWidth="3" />
+      {index === 0 ? <Interface /> : <Processor />}
     </svg>
   );
 }

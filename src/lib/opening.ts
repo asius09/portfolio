@@ -92,7 +92,7 @@ export const tasks = {
     4.82,
     5.78,
     "Prepare next rail",
-    "quota reached",
+    "rail connected",
   ],
   release: [
     "Settlement",
@@ -149,7 +149,6 @@ export function construct(
   const registration = targets.map((r) =>
     mark(r.x, r.y + r.h / 2, r.w, "nav-registration"),
   );
-  const quota = get(".quota");
   const rulerLabel = ruler(stage, title.x, title.y);
   Object.assign(selection.style, {
     left: title.x + "px",
@@ -158,10 +157,6 @@ export function construct(
     height: title.h + "px",
   });
   Object.assign(line.style, { top: seam + "px", width: w * 0.72 + "px" });
-  Object.assign(quota.style, {
-    top: seam - 38 + "px",
-    left: Math.min(w * 0.72, w - 162) + "px",
-  });
   const cursors = Object.fromEntries(
     Array.from(stage.querySelectorAll<HTMLElement>(".agent"), (node) => [
       node.dataset.owner!,
@@ -343,7 +338,6 @@ export function construct(
     cursor("next", [0, seam], [w * 0.72, seam], 4.91, 0.34);
     scale(line, ease(4.91, 0.34));
     alpha(line, 1 - ease(5.68, 0.32));
-    alpha(quota, ease(5.22, 0.08) * (1 - ease(5.72, 0.22)));
   }
   let cancel: (() => void) | undefined;
   function restore() {
@@ -362,7 +356,7 @@ export function construct(
   try {
     render(0);
     const clock = animate(0, 6, {
-      duration: 6,
+      duration: 5.2,
       ease: "linear",
       onUpdate(t) {
         if (done) return;

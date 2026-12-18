@@ -99,16 +99,13 @@ export function sectionSwarm(stage: HTMLElement) {
     (entries) => {
       for (const entry of entries) {
         const section = entry.target as HTMLElement;
-        if (
-          entry.intersectionRatio >= 0.18 &&
-          section.dataset.build === "waiting"
-        )
+        if (entry.isIntersecting && section.dataset.build === "waiting")
           build(section);
         else if (!entry.isIntersecting && section.dataset.build === "drawing")
           finish(section);
       }
     },
-    { threshold: [0, 0.18] },
+    { threshold: 0 },
   );
   function finish(section: HTMLElement) {
     observer.unobserve(section);
@@ -124,7 +121,9 @@ export function sectionSwarm(stage: HTMLElement) {
     if (!template || !spec) return finish(section);
     const [, selector, label, owner, direction] = spec;
     const anchor = Array.from(section.querySelectorAll(selector)).find(
-      (node) => node.getBoundingClientRect().width,
+      (node) =>
+        !node.closest('div[aria-hidden="true"]') &&
+        node.getBoundingClientRect().width,
     );
     if (!anchor) return finish(section);
     const target = anchor.closest("svg") || anchor;
@@ -133,7 +132,9 @@ export function sectionSwarm(stage: HTMLElement) {
     if (!rect.height) return finish(section);
     const down = direction === "down";
     const copy = Array.from(section.querySelectorAll("[data-typeset]")).find(
-      (node) => node.getBoundingClientRect().width,
+      (node) =>
+        !node.closest('div[aria-hidden="true"]') &&
+        node.getBoundingClientRect().width,
     );
     if (!copy) return finish(section);
     const pen = typeTool(template, area, copy);
@@ -155,7 +156,7 @@ export function sectionSwarm(stage: HTMLElement) {
 
     const deadline = window.setTimeout(() => finish(section), 2000);
     const clock = animate(0, 1, {
-      duration: 1.05,
+      duration: 0.78,
       ease: "linear",
       onUpdate(t) {
         const x = clamp((t - 0.07) / 0.48);
@@ -212,7 +213,7 @@ export function sectionSwarm(stage: HTMLElement) {
     for (const section of sections) {
       const box = section.getBoundingClientRect();
       if (
-        box.bottom <= 0 ||
+        box.top < innerHeight ||
         section.contains(document.activeElement) ||
         box.height * 0.18 >= innerHeight
       )
@@ -226,6 +227,7 @@ export function sectionSwarm(stage: HTMLElement) {
   window.addEventListener("resize", reset);
   return {
     start,
+    reveal: finish,
     dispose() {
       disposed = true;
       observer.disconnect();

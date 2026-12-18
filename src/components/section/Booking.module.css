@@ -72,7 +72,7 @@
   vector-effect: non-scaling-stroke;
 }
 .trace path[data-received="false"] {
-  stroke: #576785;
+  stroke: var(--muted);
   stroke-dasharray: 3 4;
 }
 .trace span {
@@ -181,8 +181,7 @@
 .studyLine {
   margin-top: clamp(30px, 4vw, 65px);
 }
-.studyLine > button,
-.transport button {
+.studyLine > button {
   min-height: 44px;
   cursor: pointer;
   text-align: left;
@@ -216,14 +215,6 @@
 :global([data-theme="dark"]) .surface canvas {
   filter: invert(1);
 }
-.field {
-  --sent: #00766d;
-  --processing: #a25008;
-}
-:global([data-theme="dark"]) .field {
-  --sent: #71d3c5;
-  --processing: #ffbb66;
-}
 .node {
   position: relative;
   text-align: center;
@@ -245,16 +236,18 @@
 }
 .node[data-lit="true"],
 .field[data-state="4"] .transport {
-  color: var(--sent);
+  color: var(--wave);
 }
-.field[data-state="2"] .node[data-lit="true"] {
-  color: var(--processing);
+.node[data-lit="true"] svg {
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, currentColor 35%, transparent)
+  );
 }
 .field[data-state="2"] .node[data-lit="true"] g:nth-child(3) {
   transform: translateY(-7px);
 }
 .signal {
-  stroke: var(--sent);
+  stroke: var(--wave);
   stroke-dasharray: 0.09 0.91;
   stroke-dashoffset: calc(0.09 - var(--travel, 0) * 1.09);
   visibility: hidden;
@@ -262,6 +255,7 @@
 .field[data-state="1"] .lines g:first-child .signal,
 .field[data-state="3"] .lines g:not(:first-child) .signal {
   visibility: visible;
+  filter: drop-shadow(0 0 2px var(--wave));
 }
 .field[data-state="4"] .lines g:not(:first-child) .signal {
   visibility: visible;
@@ -269,28 +263,27 @@
   stroke-width: 1.5;
 }
 .transport {
-  min-height: 72px;
+  min-height: 46px;
+  justify-content: center;
+  color: var(--muted);
+  border-bottom: 0;
 }
-.transport button {
-  color: var(--paper);
-  background: var(--ink);
-  padding: 0 18px;
-}
-.transport button span {
-  display: inline-block;
-  margin-left: 12px;
-}
-.transport button:is(:hover, :focus-visible) {
-  background: var(--sent);
-}
-.transport button:hover span {
-  transform: translate(2px, -2px);
+.surface .trigger,
+.surface .trigger:is(:hover, :active, :focus) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
   .node,
-  .node g,
-  .transport button,
-  .transport button span {
+  .node g {
     transition:
       color 0.2s,
       background-color 0.2s,
@@ -312,20 +305,12 @@
   .node span {
     font-size: 11px;
   }
-  .studyLine > button,
-  .transport button {
+  .studyLine > button {
     font-size: 13px;
   }
   .studyLine > button,
   .transport > span {
     text-align: right;
-  }
-  .transport button {
-    padding-inline: 12px;
-    white-space: nowrap;
-  }
-  .transport button span {
-    margin-left: 3px;
   }
 }
 

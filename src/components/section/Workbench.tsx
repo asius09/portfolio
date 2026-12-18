@@ -45,40 +45,44 @@ export function Workbench() {
             From the first interaction to the infrastructure behind it.
           </p>
         </header>
-        <BenchControls
-          stages={capabilities.map(({ title, keys, purpose }) => ({
-            title,
-            purpose,
-            tools: (
-              <ul
-                key={title}
-                aria-label={
-                  title === "Intelligence"
-                    ? "AI development tools"
-                    : title + " tools"
-                }
-              >
-                {keys.map((key) => {
-                  const {
-                    label,
-                    icon: Mark,
-                    className,
-                  } = tools.find((tool) => tool.key === key)!;
-                  return (
-                    <li key={key}>
-                      <span aria-hidden="true" className={className}>
-                        <Mark />
-                      </span>
-                      {label}
-                    </li>
-                  );
-                })}
-              </ul>
-            ),
-          }))}
-        >
-          <BenchArtwork />
-        </BenchControls>
+        <div className={styles.bench}>
+          {capabilities.map(({ title, keys, purpose }, index) => (
+            <BenchControls
+              key={title}
+              title={title}
+              index={index}
+              purpose={purpose}
+              tools={
+                <ul
+                  key={title}
+                  aria-label={
+                    title === "Intelligence"
+                      ? "AI development tools"
+                      : title + " tools"
+                  }
+                >
+                  {keys.map((key) => {
+                    const {
+                      label,
+                      icon: Mark,
+                      className,
+                    } = tools.find((tool) => tool.key === key)!;
+                    return (
+                      <li key={key}>
+                        <span aria-hidden="true" className={className}>
+                          <Mark />
+                        </span>
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              }
+            >
+              <BenchArtwork index={index} />
+            </BenchControls>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -141,3 +141,74 @@
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
+.record {
+  padding-block: clamp(18px, 2vw, 40px);
+  padding-left: 3%;
+}
+.job + .job {
+  margin-top: clamp(20px, 2vw, 36px);
+}
+.job > button {
+  column-gap: 12px;
+}
+@media (min-width: 901px) {
+  .role {
+    font-size: clamp(19px, 1.75vw, 30px);
+  }
+}
+@media (max-width: 480px) {
+  .job:first-child button {
+    padding-right: 25%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layers > g > g,
+  .layers circle,
+  .job button {
+    transition:
+      translate 0.55s var(--ease),
+      opacity 0.4s;
+  }
+  .layers:hover [data-layer="0"] > g {
+    translate: 0 -15px;
+  }
+  .layers:hover [data-layer="74"] > g {
+    translate: 0 15px;
+  }
+  .layers:hover circle {
+    translate: 0 -5px;
+    opacity: 1;
+  }
+  .job button:is(:hover, :focus-visible) {
+    translate: 5px 0;
+  }
+  .record:has(.job:first-child:is(:hover, :focus-within)) [data-layer="0"] > g,
+  .record:has(.job:nth-child(2):is(:hover, :focus-within))
+    [data-layer="37"]
+    > g,
+  .record:has(.job:nth-child(3):is(:hover, :focus-within))
+    [data-layer="74"]
+    > g {
+    translate: 12px -6px;
+  }
+}
+.scope {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.95em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.job + .job {
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.job + .job::before {
+  top: calc(16px + 0.72em);
+}
+.job + .job::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto var(--inset);
+  border-top: 1px solid var(--line);
+}

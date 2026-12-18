@@ -127,19 +127,16 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               (() => {
-                if (location.pathname !== '/' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                if (location.pathname !== '/' || (location.hash && location.hash !== '#top') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                 const root = document.documentElement;
                 root.dataset.opening = 'pending';
-                const restore = history.scrollRestoration;
-                history.scrollRestoration = 'manual';
                 const fallback = setTimeout(release, 8000);
-                const interrupts = ['pointerdown', 'wheel', 'keydown', 'touchstart', 'pagehide'];
+                const interrupts = ['scroll', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'pagehide'];
                 interrupts.forEach(type => window.addEventListener(type, release, {passive:true}));
                 function release() {
                   clearTimeout(fallback);
                   interrupts.forEach(type => window.removeEventListener(type, release));
                   delete root.dataset.opening;
-                  history.scrollRestoration = restore;
                   document.removeEventListener('opening-ready', release);
                 }
                 document.addEventListener('opening-ready', release);

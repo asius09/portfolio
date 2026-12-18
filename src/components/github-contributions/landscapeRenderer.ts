@@ -172,11 +172,6 @@ export function createRenderer(
         context.fill(cap);
         context.globalAlpha = 1;
       }
-      if (highlight && q < 1) {
-        context.strokeStyle = ink;
-        context.lineWidth = 1.6;
-        context.stroke(footprint);
-      }
       hits.push({ shape: footprint, i: cell.i });
     }
     if (q < 1) {
@@ -202,11 +197,6 @@ export function createRenderer(
             ? accent
             : colors[tone(week.commits / maxWeek)];
         context.fill(shape);
-        if (col === selectedCell.col) {
-          context.strokeStyle = ink;
-          context.lineWidth = 1.6;
-          context.stroke(shape);
-        }
         hits.push({ shape, i: cell.i });
       }
       context.globalAlpha = 1;

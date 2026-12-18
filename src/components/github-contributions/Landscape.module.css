@@ -84,15 +84,15 @@
   font-weight: 500;
 }
 .scroll {
-  overflow: auto;
-  height: max(243px, 26.1cqw);
+  overflow: hidden;
+  height: 26.1cqw;
   scrollbar-width: thin;
   margin: 16px 0 0;
 }
 .scroll canvas {
   display: block;
   width: 100%;
-  min-width: 930px;
+  height: auto;
   cursor: crosshair;
 }
 .scroll canvas:focus-visible {
@@ -140,11 +140,11 @@
   background: var(--heat-4);
 }
 :global([data-theme="dark"]) .landscape {
-  --heat-0: #353632;
-  --heat-1: #526e62;
-  --heat-2: #6e9985;
-  --heat-3: #90c3a8;
-  --heat-4: #c2f0cc;
+  --heat-0: #303030;
+  --heat-1: #555555;
+  --heat-2: #858585;
+  --heat-3: #bcbcbc;
+  --heat-4: #eeeeee;
 }
 @media (max-width: 700px) {
   .row {
@@ -220,6 +220,9 @@
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
+.landscape[data-palette="green"] {
+  --hue: 155;
+}
 .landscape[data-palette="blue"] {
   --hue: 211;
 }
@@ -236,13 +239,13 @@
   --hue: 0;
   --chroma: 0%;
 }
-.landscape:not([data-palette="green"]) {
+.landscape[data-palette] {
   --heat-1: hsl(var(--hue) var(--chroma, 33%) 78%);
   --heat-2: hsl(var(--hue) var(--chroma, 48%) 61%);
   --heat-3: hsl(var(--hue) var(--chroma, 51%) 43%);
   --heat-4: hsl(var(--hue) var(--chroma, 60%) 26%);
 }
-:global([data-theme="dark"]) .landscape:not([data-palette="green"]) {
+:global([data-theme="dark"]) .landscape[data-palette] {
   --heat-1: hsl(var(--hue) var(--chroma, 33%) 36%);
   --heat-2: hsl(var(--hue) var(--chroma, 48%) 52%);
   --heat-3: hsl(var(--hue) var(--chroma, 51%) 67%);
@@ -411,8 +414,9 @@
 .palette summary::-webkit-details-marker {
   display: none;
 }
-.key span {
-  margin: -5px 0 0 6px;
+.key svg {
+  margin-left: 5px;
+  transform-origin: center;
   font-size: 16px;
 }
 .swatches {
@@ -426,4 +430,41 @@
 }
 .hint {
   font-size: 12px;
+}
+.inspect {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: min(100%, 46ch + 96px);
+}
+.inspect output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .palette::details-content {
+    transition: content-visibility 0.18s allow-discrete;
+  }
+  .swatches {
+    transform-origin: bottom right;
+    transition:
+      opacity 0.18s,
+      transform 0.22s var(--ease);
+  }
+  .palette:not([open]) .swatches {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+  @starting-style {
+    .palette[open] .swatches {
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+    }
+  }
+  .key svg {
+    transition: rotate 0.2s;
+  }
+  .palette[open] .key svg {
+    rotate: 180deg;
+  }
 }

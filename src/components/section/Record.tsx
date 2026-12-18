@@ -74,7 +74,14 @@ export function CareerRecord() {
           {experience.map(
             ({ companyName, companyDisplay, positions, techBadges }) =>
               positions.map(
-                ({ start, end, role, employmentType, bulletPoints }) => (
+                ({
+                  start,
+                  end,
+                  role,
+                  summary,
+                  employmentType,
+                  bulletPoints,
+                }) => (
                   <div className={styles.job} key={companyName + start}>
                     <Detail
                       id={`role-${start}`}
@@ -85,8 +92,11 @@ export function CareerRecord() {
                             <Period date={start} /> — <Period date={end} />
                           </span>
                           <span>
-                            <span className={styles.role}>{role}</span>
-                            {companyName} · {employmentType}
+                            <span className={styles.role}>{companyName}</span>
+                            {role} · {employmentType}
+                            {summary && (
+                              <span className={styles.scope}>{summary}</span>
+                            )}
                           </span>
                         </>
                       }
@@ -117,8 +127,8 @@ export function CareerRecord() {
                 <>
                   <span className={styles.date}>Education</span>
                   <span>
-                    <span className={styles.role}>Computer Applications</span>
-                    IGNOU · Final year
+                    <span className={styles.role}>IGNOU</span>
+                    Computer Applications · Final year
                   </span>
                 </>
               }

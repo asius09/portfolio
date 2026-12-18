@@ -1,3 +1,4 @@
+import { anchors, journeyFrame } from "./journey";
 import { jump, createPull, release, touchdown, takeoff } from "./pullPhysics";
 import {
   characterAssets,
@@ -116,6 +117,7 @@ export function bindCharacter(
   function stop() {
     clock?.stop();
     clock = undefined;
+    delete root.dataset.traversing;
     stage.remove();
   }
   function mount(w: number, h: number) {
@@ -262,6 +264,21 @@ export function bindCharacter(
       (h - 52 + (tip[1] - h + 52) * reach) * (1 - snap) +
         (shoulder[1] + size * (14 - 38 * arc(snap))) * snap,
     ];
+    const bend =
+      -(1 - reach) * 44 -
+      10 * flight +
+      8 * land +
+      6 * (1 - tension) * (1 - pull) +
+      20 * arc(snap);
+    drawArm(shoulder, contact, hand, size, bend);
+  }
+  function drawArm(
+    shoulder: Point,
+    contact: Point,
+    hand: HandFrame,
+    size: number,
+    bend: number,
+  ) {
     const angle = Math.atan2(
       contact[1] - shoulder[1],
       contact[0] - shoulder[0],
@@ -277,12 +294,6 @@ export function bindCharacter(
       angle,
     );
     const { skin, outline, width, restLength } = rig.arm;
-    const bend =
-      -(1 - reach) * 44 -
-      10 * flight +
-      8 * land +
-      6 * (1 - tension) * (1 - pull) +
-      20 * arc(snap);
     const arm = rubberArm(
       shoulder,
       wrist,
@@ -313,7 +324,98 @@ export function bindCharacter(
     if (instant || root.getBoundingClientRect().bottom <= 0) frame(1);
     else clock = animate(0, 1, { duration: 0.46, onUpdate: frame });
   }
+  function preview() {
+    const site = anchors("hero");
+    if (
+      !site?.rail ||
+      !images ||
+      disposed ||
+      reduced.matches ||
+      root.querySelector("[data-playing]")
+    )
+      return;
+    const { box, rail, blocked } = site;
+    const y = rail.top - box.top;
+    const from = Math.max(
+      stance(box.width).seat,
+      root.querySelector(".view-work")!.getBoundingClientRect().right -
+        box.left +
+        24,
+    );
+    const to = rail.right - box.left;
+    const size = box.width < 520 ? 0.33 : 0.48;
+    if (
+      to - from < 74 ||
+      rail.top > innerHeight ||
+      rail.top < 110 ||
+      blocked.some(
+        (r) =>
+          r.width &&
+          r.bottom >
+            rail.top - (size * 112 + Math.min(36, (to - from) * 0.22)) &&
+          r.top < rail.top &&
+          r.right > box.left + from - 20,
+      )
+    )
+      return;
+    stop();
+    asleep = false;
+    mount(box.width, box.height);
+    root.dataset.traversing = "";
+    clock = animate(0, 6.2, {
+      duration: 6.2,
+      ease: "linear",
+      onUpdate(t) {
+        const { state, origin, angle, squash, reach } = journeyFrame(
+          t,
+          from,
+          to,
+          y,
+        );
+        ctx.globalAlpha = Math.min(1, Math.max(0, (6.2 - t) / 0.35));
+        const poses = rig.poses;
+        const frame =
+          state === "sleeping"
+            ? poses.sleeping.at(-1)!
+            : state === "waking" || state === "recovering"
+              ? poses.sleeping[0]
+              : state === "reacting"
+                ? (poses.reacting[1] ?? poses.idle[0])
+                : reach > 0
+                  ? poses.launching[0]
+                  : poses.idle[0];
+        stage.dataset.pose = state;
+        ctx.clearRect(0, 0, stage.width, stage.height);
+        const shoulder = sprite(
+          frame,
+          origin,
+          frame.pivot,
+          frame.shoulder,
+          angle,
+          size / squash,
+          size * squash,
+        );
+        if (reach > 0)
+          drawArm(
+            shoulder,
+            [
+              shoulder[0] + (to - shoulder[0]) * reach,
+              shoulder[1] + (y - shoulder[1]) * reach,
+            ],
+            rig.hands[reach < 1 ? "open" : "grip"],
+            size,
+            -12 * (1 - reach),
+          );
+      },
+      onComplete() {
+        clock = undefined;
+        delete root.dataset.traversing;
+        stage.remove();
+      },
+    });
+  }
   return {
+    preview,
     ready: () => !!images && !disposed,
     start(
       { w, h }: HeroGeometry,

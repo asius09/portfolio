@@ -45,10 +45,10 @@ export function Sequence() {
     function configure() {
       cleanup?.();
       sections?.dispose();
-      if (!reduced.matches) {
+      sections = undefined;
+      if (stage && !reduced.matches) {
         cleanup = followScroll();
-        if (initial.opening === "pending" && stage)
-          sections = sectionSwarm(stage);
+        sections = sectionSwarm(stage);
       }
     }
     function change() {
@@ -57,9 +57,48 @@ export function Sequence() {
     }
     configure();
     const frame = requestAnimationFrame(() => {
-      if (initial.opening === "pending") play();
-      else sections?.start();
+      if (
+        initial.opening === "pending" &&
+        window.scrollY < 2 &&
+        (!location.hash || location.hash === "#top")
+      )
+        play();
+      else {
+        release();
+        sections?.start();
+      }
+      initial.navigation = "ready";
     });
+    let destination: HTMLElement | null = null;
+    function highlight() {
+      const mark = destination;
+      destination = null;
+      if (!mark || reduced.matches) return;
+      const { top, bottom } = mark.getBoundingClientRect();
+      if (top >= innerHeight || bottom <= 0) return;
+      mark.animate?.(
+        [
+          { translate: "-5px 0", color: "var(--wave)" },
+          { translate: "0 0", color: "var(--muted)" },
+        ],
+        { duration: 650, easing: "ease-out" },
+      );
+    }
+    function arrive() {
+      destination = null;
+      settle();
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      const region = target.closest<HTMLElement>(".band,footer");
+      if (!region) return;
+      sections?.reveal(region);
+      destination = region.querySelector<HTMLElement>(".index");
+      const top = region.getBoundingClientRect().top;
+      if (!("onscrollend" in document) || (top >= 0 && top < innerHeight / 3))
+        highlight();
+    }
+    document.addEventListener("scrollend", highlight);
+    window.addEventListener("hashchange", arrive);
     const events = [
       "scroll",
       "pointerdown",
@@ -76,6 +115,8 @@ export function Sequence() {
     document.addEventListener("visibilitychange", settle);
     reduced.addEventListener("change", change);
     return () => {
+      document.removeEventListener("scrollend", highlight);
+      delete initial.navigation;
       peel?.dispose();
       cancelAnimationFrame(frame);
       sections?.dispose();
@@ -83,13 +124,13 @@ export function Sequence() {
       cleanup?.();
       events.forEach((event) => window.removeEventListener(event, settle));
       window.removeEventListener("replay-opening", replay);
+      window.removeEventListener("hashchange", arrive);
       document.removeEventListener("visibilitychange", settle);
       reduced.removeEventListener("change", change);
     };
   }, []);
   return (
     <div className="swarm" ref={ref} aria-hidden>
-      <span className="quota">Agent quota reached</span>
       <div className="snap-ring" />
       <div className="selection-frame">
         <i />

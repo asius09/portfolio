@@ -18,25 +18,31 @@
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 2.18;
-  background: radial-gradient(
-    ellipse at 48% 55%,
-    #636468,
-    #1d1e21 63%,
-    #0e0f11
-  );
-  border-radius: 3px;
+  aspect-ratio: 1.66;
   cursor: zoom-in;
-  isolation: isolate;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 5px;
 }
 .visual img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform: perspective(800px) translate(10%, 72%) rotateZ(14deg)
-    rotateY(-12deg) scale(2.25);
-  filter: grayscale(1) invert(1) brightness(0.82) contrast(1.09);
-  clip-path: inset(11.8% 28.3% 0 round 7% 7% 0 0);
+  position: absolute;
+  width: 190%;
+  max-width: none;
+  height: auto;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -7%);
+  filter: grayscale(1);
+}
+.slide:nth-child(2) .visual img {
+  transform: translate(-50%, -5.2%);
+}
+.slide:nth-child(3) .visual img {
+  width: 130%;
+  transform: translate(-50%, -11.5%);
+}
+.visual:is(:hover, :focus-within) img {
+  filter: none;
 }
 .visual:has(input:focus-visible) {
   outline: 2px solid var(--ink);
@@ -46,17 +52,13 @@
 .visual:has(input:checked) {
   cursor: zoom-out;
 }
-.slide:nth-child(2) .visual img {
-  filter: grayscale(1);
-  clip-path: inset(5.1% 28.3% 0 round 6% 6% 0 0);
-}
-.slide:nth-child(3) .visual img {
-  clip-path: inset(11.1% 18.2% 0 round 5% 5% 0 0);
-}
 .slide .visual:has(input:checked) img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  left: 0;
   transform: none;
   filter: none;
-  clip-path: inset(0);
 }
 @media (prefers-reduced-motion: no-preference) {
   .visual img {
@@ -212,7 +214,7 @@
   }
   .controls {
     top: auto;
-    bottom: 0;
+    bottom: clamp(16px, 2.8vw, 52px);
   }
   .actions {
     margin-top: 8px;
@@ -233,5 +235,31 @@
   .controls,
   .list {
     display: none;
+  }
+}
+.gallery {
+  padding-block: clamp(16px, 2.8vw, 52px);
+}
+@media (min-width: 701px) {
+  .list {
+    top: clamp(16px, 2.8vw, 52px);
+  }
+  .notes h3 {
+    font-size: clamp(31px, 4.1vw, 72px);
+  }
+  .controls {
+    top: auto;
+    bottom: clamp(16px, 2.8vw, 52px);
+  }
+  .notes {
+    align-self: center;
+    padding-block: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .actions {
+    margin-top: 8px;
+    margin-right: 85px;
   }
 }

@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/data/contact";
 import { socials } from "@/data/social";
 import { CopyButton } from "../ui/CopyButton";
-import { Preferences } from "./Preferences";
+
 export function Footer() {
   return (
     <footer id="footer-section">
@@ -42,7 +42,6 @@ export function Footer() {
           ))}
           <a href="https://wa.me/919315405304">WhatsApp</a>
           <a href={CONTACT_MAILTO}>Email</a>
-          <Preferences />
         </nav>
       </div>
     </footer>

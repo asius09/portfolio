@@ -4,20 +4,30 @@ import { Button } from "@ui-sdk/react/button";
 import { animate, useReducedMotion } from "motion/react";
 import styles from "./Booking.module.css";
 
-// Sample a standing wave once per resize. Only the signal paths move on send.
 function Glyphs() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
-    const resize = new ResizeObserver(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false,
+      frame = 0,
+      previous = 0,
+      phase = 0;
+    function draw() {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       const ratio = Math.min(2, devicePixelRatio);
-      canvas.width = w * ratio;
-      canvas.height = h * ratio;
+      if (
+        canvas.width !== Math.round(w * ratio) ||
+        canvas.height !== Math.round(h * ratio)
+      ) {
+        canvas.width = Math.round(w * ratio);
+        canvas.height = Math.round(h * ratio);
+      }
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.scale(ratio, ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, w, h);
       ctx.font = "10px monospace";
       ctx.textAlign = "center";
       for (let x = 0; x < w; x += 8) {
@@ -25,7 +35,8 @@ function Glyphs() {
         for (let y = 5; y < h; y += 9) {
           const v = y / h - 0.5;
           const waves =
-            Math.sin(15 * u + 5 * v) * 0.13 + Math.cos(8 * u - 4 * v) * 0.1;
+            Math.sin(15 * u + 5 * v + phase) * 0.13 +
+            Math.cos(8 * u - 4 * v - phase * 0.65) * 0.1;
           const ridge = Math.cos((v - waves) * 19 + Math.sin(u * 10) * 2);
           const weight = Math.pow((ridge + 1) / 2, 3);
           const fade = Math.pow(Math.max(0, 1 - 4 * v * v), 1.6);
@@ -51,9 +62,36 @@ function Glyphs() {
           );
         }
       }
+    }
+    function tick(t: number) {
+      if (t - previous >= 40) {
+        phase += Math.min(60, t - previous) * 0.00058;
+        previous = t;
+        draw();
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function update() {
+      cancelAnimationFrame(frame);
+      if (visible && !document.hidden && !preference.matches)
+        frame = requestAnimationFrame(tick);
+    }
+    const resize = new ResizeObserver(draw);
+    const viewport = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
     });
+    viewport.observe(canvas);
     resize.observe(canvas);
-    return () => resize.disconnect();
+    preference.addEventListener("change", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.disconnect();
+      resize.disconnect();
+      preference.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", update);
+    };
   }, []);
   return <canvas ref={ref} aria-hidden="true" />;
 }
@@ -93,7 +131,7 @@ function Endpoint({ server }: { server: boolean }) {
   );
 }
 const states = [
-  "Ready to send",
+  "Hover or tap to send a message",
   "Message sent",
   "Routing message",
   "Syncing clients",
@@ -142,9 +180,23 @@ export function SocketStudy() {
       clock.stop();
     };
   }, [run, reduced]);
+  function send() {
+    if (state === 0 || state === 4) start((n) => n + 1);
+  }
   return (
     <div ref={field} data-state={state} className={styles.field}>
-      <div className={styles.surface}>
+      <div
+        className={styles.surface}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse" && !reduced) send();
+        }}
+      >
+        <Button
+          className={styles.trigger}
+          aria-label="Send message"
+          aria-describedby="chat-status"
+          onClick={send}
+        />
         <Glyphs />
         <svg
           className={styles.lines}
@@ -192,10 +244,9 @@ export function SocketStudy() {
         ))}
       </div>
       <div className={styles.transport}>
-        <Button aria-label="Send message" onClick={() => start((n) => n + 1)}>
-          Send message <span aria-hidden="true">↗</span>
-        </Button>
-        <span role="status">{states[state]}</span>
+        <span role="status" id="chat-status">
+          {states[state]}
+        </span>
       </div>
     </div>
   );

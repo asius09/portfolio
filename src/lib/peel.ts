@@ -199,9 +199,6 @@ function renderer(geo: HeroGeometry, automatic: boolean) {
       }
       ctx.fill();
     }
-    ctx.lineWidth = 0.9;
-    ctx.strokeStyle = dark ? "#fff6" : "#fff";
-    ctx.stroke(shadow);
     ctx.restore();
     const grip = strips[count].x;
     return [w - nx * grip, h - ny * grip];
@@ -338,6 +335,9 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
     character?.reset();
     reset();
   }
+  window.addEventListener("preview-journey", () => character?.preview(), {
+    signal,
+  });
   let previousY = scrollY;
   window.addEventListener(
     "scroll",

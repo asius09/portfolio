@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TextMorph } from "torph/react";
 import { animate } from "motion";
 import { useContributionData } from "./useContributionData";
 import { formatCount, formatDayLabel } from "./utils";
@@ -56,7 +57,7 @@ function Surface({
   function sizeCanvas(value: number) {
     const node = canvas.current!;
     node.style.width = value * 100 + "%";
-    node.style.minWidth = 930 * value + "px";
+    node.parentElement!.style.overflow = value > 1 ? "auto" : "hidden";
   }
   const drag = useRef<{
     x: number;
@@ -347,7 +348,11 @@ function Surface({
           >
             ←
           </button>
-          <output>{text}</output>
+          <output>
+            <TextMorph duration={190} respectReducedMotion>
+              {text}
+            </TextMorph>
+          </output>
           <button
             type="button"
             aria-label={weekly ? "Next week" : "Next day"}
@@ -389,7 +394,11 @@ function Surface({
             >
               −
             </button>
-            <span>{Math.round(zoom * 100)}%</span>
+            <span>
+              <TextMorph duration={150}>
+                {Math.round(zoom * 100) + "%"}
+              </TextMorph>
+            </span>
             <button
               type="button"
               aria-label="Zoom in"
@@ -411,10 +420,16 @@ function Surface({
           </div>
         ) : weekly ? (
           <p>
-            {week.activeDays} active days · Daily peak {week.maxDayCount}
+            <TextMorph
+              duration={200}
+            >{`${week.activeDays} active days · Daily peak ${week.maxDayCount}`}</TextMorph>
           </p>
         ) : (
-          <p>{week.commits} contributions this week</p>
+          <p>
+            <TextMorph
+              duration={200}
+            >{`${week.commits} contributions this week`}</TextMorph>
+          </p>
         )}
       </div>
       <p className={styles.hint} id="daily-controls">
@@ -447,7 +462,7 @@ export function ContributionLandscape() {
   const cells = useMemo(() => calendarCells(contributions), [contributions]);
   const [date, setDate] = useState("");
   const [view, setView] = useState<View>("Terrain");
-  const [palette, setPalette] = useState("green");
+  const [palette, setPalette] = useState("monochrome");
   const match = cells.findIndex((c) => c.date === date);
   const peak = useMemo(
     () => cells.reduce((a, b) => (a.count >= b.count ? a : b)),
@@ -467,9 +482,16 @@ export function ContributionLandscape() {
       </header>
       <div className={styles.row}>
         <div className={styles.stats}>
-          <strong>{formatCount(totalCount)} contributions</strong>{" "}
+          <strong>
+            <TextMorph duration={260}>{formatCount(totalCount)}</TextMorph>{" "}
+            contributions
+          </strong>{" "}
           <span>
-            across {cells.filter((c) => c.count > 0).length} active days
+            across{" "}
+            <TextMorph duration={260}>
+              {String(cells.filter((c) => c.count > 0).length)}
+            </TextMorph>{" "}
+            active days
           </span>
           <p>
             <a href="https://github.com/asius09">GitHub ↗</a> ·{" "}
@@ -551,7 +573,15 @@ export function ContributionLandscape() {
             <i />
             <i />
             <i />
-            <i /> More <span aria-hidden>⌄</span>
+            <i /> More{" "}
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+              <path
+                d="M3 6l5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+            </svg>
           </summary>
           <div
             role="radiogroup"

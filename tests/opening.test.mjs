@@ -83,6 +83,12 @@ test("Strict Mode consumes a fresh document marker just once across remounts", a
       expect(marker.opening).toBeUndefined();
       expect(construct).toHaveBeenCalledTimes(1);
     }
+    vi.stubGlobal("scrollY", 650);
+    marker.opening = "pending";
+    await act(() => root.render(createElement(Sequence, { key: "restored" })));
+    flush();
+    expect(marker.opening).toBeUndefined();
+    expect(construct).toHaveBeenCalledTimes(1);
   } finally {
     await act(() => root.unmount());
     host.remove();
