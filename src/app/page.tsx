@@ -1,30 +1,37 @@
-"use client";
-import { About } from "@/components/section/About";
+import { ContributionLandscape } from "@/components/github-contributions/ContributionLandscape";
+import { Booking } from "@/components/section/Booking";
 import { AppHeader } from "@/components/section/AppHeader";
-import { Education } from "@/components/section/Education";
-import { Experience } from "@/components/section/Experience";
-import { Footer } from "@/components/section/Footer";
 import { Hero } from "@/components/section/Hero";
-import { Project } from "@/components/section/Project";
-import { Stack } from "@/components/section/Stack";
-import { GithubContributionCard } from "@/components/GithubContributionCard";
-import { SectionHighlighter } from "@/components/SectionHighlighter";
-
+import { Work } from "@/components/section/Work";
+import { Workbench } from "@/components/section/Workbench";
+import { CareerRecord } from "@/components/section/Record";
+import { Footer } from "@/components/section/Footer";
+import "./portfolio.css";
 export default function Home() {
   return (
-    <div className="relative flex h-screen min-h-dvh items-start justify-center">
+    <div id="top">
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
       <AppHeader />
-      <SectionHighlighter />
-      <main className="mt-12 w-full max-w-3xl px-6">
+      <main id="main">
         <Hero />
-        <About />
-        <GithubContributionCard />
-        <Experience />
-        <Stack />
-        <Project />
-        <Education />
-        <Footer />
+        <section
+          className="band chapter"
+          id="github-contributions-section"
+          aria-labelledby="activity-heading"
+        >
+          <div className="index">GitHub</div>
+          <div className="body">
+            <ContributionLandscape />
+          </div>
+        </section>
+        <CareerRecord />
+        <Workbench />
+        <Work />
+        <Booking />
       </main>
+      <Footer />
     </div>
   );
 }

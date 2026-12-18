@@ -1,120 +1,31 @@
 "use client";
-import Link from "next/link";
-import { Tooltip, TooltipTrigger, TooltipContent } from "../ui/Tooltip";
-import React, { useEffect, useState, useRef } from "react";
-import { Button } from "../ui/Button";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useMotionValueEvent,
-} from "framer-motion";
-
-import { IconBrandGithubFilled } from "@tabler/icons-react";
-import { FontSwitcher } from "../ui/FontSwitcher";
+import { useState,useRef } from "react";
 import { ThemeToggle } from "../ui/ThemeToggle";
+
 import { CommandPalette } from "../CommandPalette";
+export function AppHeader() {
+  const nav=useRef<HTMLElement>(null);
+ const [open, setOpen] = useState(false);
 
-export const AppHeader = () => {
-  const [mounted, setMounted] = useState(false);
-  const [showLogo, setShowLogo] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
-  const heroHeaderRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-    heroHeaderRef.current = document.getElementById("hero-heading");
-  }, []);
-
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", () => {
-    if (!heroHeaderRef.current) return;
-    const rect = heroHeaderRef.current.getBoundingClientRect();
-    setShowLogo(rect.bottom <= 48);
-  });
-  useEffect(() => {
-    if (!mounted) return;
-    function handleResize() {
-      if (!heroHeaderRef.current) return;
-      const rect = heroHeaderRef.current.getBoundingClientRect();
-      setShowLogo(rect.bottom <= 48);
-    }
-    window.addEventListener("resize", handleResize);
-    handleResize();
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [mounted]);
-
-  if (!mounted) return null;
-
-  return (
-    <header
-      className="bg-background/80 border-border/30 fixed top-0 left-0 z-50 flex min-h-12 w-full items-center justify-center border-b backdrop-blur-md"
-      role="banner"
-    >
-      <div className="flex w-full max-w-3xl items-center justify-between px-6">
-        <div className="flex min-w-0 items-center overflow-hidden">
-          <AnimatePresence>
-            {showLogo && (
-              <motion.span
-                key="asius-header"
-                className="font-asius text-foreground text-3xl font-bold tracking-tight lowercase select-none"
-                initial={{
-                  y: 16,
-                  opacity: 0,
-                  filter: "blur(8px)",
-                  scale: 0.94,
-                }}
-                animate={{ y: 0, opacity: 1, filter: "blur(0px)", scale: 1 }}
-                exit={{ y: 16, opacity: 0, filter: "blur(8px)", scale: 0.94 }}
-                transition={{
-                  duration: 0.4,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                asius
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => setCommandOpen(true)}
-            aria-label="Open command palette"
-            className="border-border text-muted-foreground hover:text-foreground hidden w-auto border px-2 text-xs sm:inline-flex"
-          >
-            ⌘K
-          </Button>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                className="group relative"
-                variant="ghost"
-                size="icon-sm"
-                asChild
-              >
-                <Link
-                  href="https://github.com/asius09/portfolio"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub Portfolio"
-                >
-                  <IconBrandGithubFilled className="text-foreground size-4" />
-                </Link>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">GitHub Portfolio</TooltipContent>
-          </Tooltip>
-
-          <FontSwitcher />
-          <ThemeToggle />
-        </div>
-      </div>
-      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+ function reset(){nav.current?.style.removeProperty("--anchor")}
+ function point(event:React.SyntheticEvent){
+ const link=(event.target as Element).closest("a");
+ if(!link)return reset();
+ nav.current?.style.setProperty("--anchor",link.offsetLeft+link.offsetWidth/2+"px")
+ }
+ return (
+    <header className="mast">
+      <a className="brand" href="#top">
+        asius.
+      </a>
+      <nav ref={nav} aria-label="Main" onPointerOver={point} onFocus={point} onBlur={reset} onPointerLeave={reset}>
+ <i className="rider" aria-hidden="true"/>
+        <a href="#project-section">Work</a>
+        <a href="#experience-section">Experience</a>
+        <a href="#about-section">About</a>
+        <ThemeToggle />
+      </nav>
+      <CommandPalette open={open} onOpenChange={setOpen} />
     </header>
   );
-};
+}

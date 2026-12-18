@@ -1,0 +1,143 @@
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  padding: 0 4% 0 6.25%;
+  gap: 3%;
+  align-items: center;
+}
+.layers {
+  width: 100%;
+  overflow: visible;
+}
+.timeline {
+  position: relative;
+  --inset: clamp(20px, 3.7vw, 64px);
+  --date: clamp(114px, 12.5vw, 220px);
+  font-size: clamp(13px, 1.07vw, 19px);
+  line-height: 1.38;
+  color: var(--muted);
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  inset-block: 0 0.4em;
+  border-left: 1px solid var(--line);
+}
+.job {
+  position: relative;
+  padding-left: var(--inset);
+}
+.job + .job {
+  margin-top: clamp(10px, 1.45vw, 24px);
+}
+.job::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(-40%);
+  outline: 2px solid var(--paper);
+}
+.job > button {
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: var(--date) 1fr;
+}
+
+.date {
+  font-size: max(12px, 0.88em);
+  letter-spacing: -0.02em;
+}
+.role {
+  display: block;
+  font-size: 1.32em;
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.042em;
+  line-height: 1.24;
+  margin-bottom: 0.12em;
+}
+.role:after {
+  content: "+";
+  margin-left: 0.55em;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.84em;
+}
+.job:has(:popover-open) .role:after {
+  content: "−";
+}
+.notes {
+  line-height: 1.5;
+  max-width: 52ch;
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+.notes p,
+.notes li {
+  margin-bottom: 0.65em;
+}
+.notes a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .record {
+    padding-right: 1%;
+    grid-template-columns: minmax(0, 1fr) 27%;
+  }
+  .timeline {
+    --inset: 2.5vw;
+  }
+}
+@media (max-width: 900px) {
+  .timeline {
+    --date: 0px;
+  }
+  .job > button {
+    grid-template-columns: 1fr;
+    gap: 0.2em;
+  }
+  .record {
+    grid-template-columns: minmax(0, 1fr) 36%;
+  }
+}
+@media (max-width: 700px) {
+  .record {
+    padding: 0 0 0 3%;
+  }
+  .timeline {
+    --inset: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .record {
+    position: relative;
+    display: block;
+  }
+  .layers {
+    width: 24%;
+    position: absolute;
+    top: 0;
+    right: 0;
+    pointer-events: none;
+  }
+  .job:first-child summary {
+    padding-right: 24%;
+  }
+}
+
+.job > button:hover .role {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

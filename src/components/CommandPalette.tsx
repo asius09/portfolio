@@ -76,9 +76,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         hint: "Projects",
         icon: <IconArrowRight className="size-4" aria-hidden="true" />,
         run: () => {
-          document
-            .getElementById("project-section")
-            ?.scrollIntoView({ behavior: "smooth" });
+          location.hash = "babysteps";
           onOpenChange(false);
         },
       },
@@ -88,9 +86,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         hint: "Projects",
         icon: <IconArrowRight className="size-4" aria-hidden="true" />,
         run: () => {
-          document
-            .getElementById("project-section")
-            ?.scrollIntoView({ behavior: "smooth" });
+          location.hash = "resume-zero";
           onOpenChange(false);
         },
       },
@@ -100,16 +96,14 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         hint: "Projects",
         icon: <IconArrowRight className="size-4" aria-hidden="true" />,
         run: () => {
-          document
-            .getElementById("project-section")
-            ?.scrollIntoView({ behavior: "smooth" });
+          location.hash = "stylesnap";
           onOpenChange(false);
         },
       },
       {
         id: "toggle-theme",
         label: "Toggle Theme",
-        hint: resolvedTheme === "dark" ? "Light" : "Dark",
+        hint: resolvedTheme === "dark" ? "Paper" : "Graphite",
         icon:
           resolvedTheme === "dark" ? (
             <IconSun className="size-4" aria-hidden="true" />

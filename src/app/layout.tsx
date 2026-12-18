@@ -4,6 +4,7 @@ import {
   Inter,
   Schibsted_Grotesk,
   Geist,
+  Geist_Mono,
   Caveat,
   Outfit,
 } from "next/font/google";
@@ -15,7 +16,6 @@ import { CONTACT_EMAIL } from "@/data/contact";
 export const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
   display: "swap",
   preload: false,
 });
@@ -25,7 +25,7 @@ export const zain = Zain({
   subsets: ["latin"],
   weight: ["200", "300", "400", "700", "800", "900"],
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 const caveat = Caveat({
@@ -34,11 +34,11 @@ const caveat = Caveat({
   display: "swap",
 });
 
+const mono = Geist_Mono({ variable: "--geist-mono", subsets: ["latin"] });
 const geist = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
   display: "swap",
-  preload: false,
 });
 
 const inter = Inter({
@@ -60,6 +60,8 @@ export const metadata: Metadata = {
     default: "Bobby - Full Stack Developer",
     template: "%s | Bobby",
   },
+  description:
+    "Bobby, full-stack AI engineer in New Delhi. Explore production mobile apps, payment systems and local-first software.",
   metadataBase: new URL("https://asius.in"),
   openGraph: {
     type: "website",
@@ -101,13 +103,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-font="zain"
-      className={`${geist.variable} ${inter.variable} ${schibsted.variable} ${caveat.variable} ${zain.variable} ${outfit.variable} bg-background font-app text-foreground antialiased`}
+      data-font="geist"
+      className={`${mono.variable} ${geist.variable} ${inter.variable} ${schibsted.variable} ${caveat.variable} ${zain.variable} ${outfit.variable} bg-background font-app text-foreground antialiased`}
       suppressHydrationWarning
     >
       <head>
         {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-9V7SL5J51R" />
+        <script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-9V7SL5J51R"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -121,10 +126,28 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              (() => {
+                if (location.pathname !== '/' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const root = document.documentElement;
+                root.dataset.opening = 'pending';
+                const restore = history.scrollRestoration;
+                history.scrollRestoration = 'manual';
+                const fallback = setTimeout(release, 8000);
+                const interrupts = ['pointerdown', 'wheel', 'keydown', 'touchstart', 'pagehide'];
+                interrupts.forEach(type => window.addEventListener(type, release, {passive:true}));
+                function release() {
+                  clearTimeout(fallback);
+                  interrupts.forEach(type => window.removeEventListener(type, release));
+                  delete root.dataset.opening;
+                  history.scrollRestoration = restore;
+                  document.removeEventListener('opening-ready', release);
+                }
+                document.addEventListener('opening-ready', release);
+              })();
               try {
                 let font = localStorage.getItem('app-font');
                 if (!font) {
-                  font = 'zain';
+                  font = 'geist';
                   localStorage.setItem('app-font', font);
                 }
                 document.documentElement.setAttribute('data-font', font);
@@ -134,7 +157,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans">
-        <ThemeProvider defaultTheme="system" enableSystem>
+        <ThemeProvider defaultTheme="light" enableSystem>
           {children}
           <Analytics />
         </ThemeProvider>

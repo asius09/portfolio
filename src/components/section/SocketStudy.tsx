@@ -1,0 +1,202 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@ui-sdk/react/button";
+import { animate, useReducedMotion } from "motion/react";
+import styles from "./Booking.module.css";
+
+// Sample a standing wave once per resize. Only the signal paths move on send.
+function Glyphs() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current!;
+    const resize = new ResizeObserver(() => {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      const ratio = Math.min(2, devicePixelRatio);
+      canvas.width = w * ratio;
+      canvas.height = h * ratio;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(ratio, ratio);
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      for (let x = 0; x < w; x += 8) {
+        const u = x / w;
+        for (let y = 5; y < h; y += 9) {
+          const v = y / h - 0.5;
+          const waves =
+            Math.sin(15 * u + 5 * v) * 0.13 + Math.cos(8 * u - 4 * v) * 0.1;
+          const ridge = Math.cos((v - waves) * 19 + Math.sin(u * 10) * 2);
+          const weight = Math.pow((ridge + 1) / 2, 3);
+          const fade = Math.pow(Math.max(0, 1 - 4 * v * v), 1.6);
+          const dist = Math.min(
+            ...[0.13, 0.5, 0.87].map((center) =>
+              Math.hypot((center - u) * w, v * h),
+            ),
+          );
+          ctx.globalAlpha =
+            (0.12 + 0.69 * weight) *
+            fade *
+            Math.min(1, Math.max(0, (dist - 30) / (w < 500 ? 30 : 60)));
+          ctx.fillText(
+            weight > 0.85
+              ? "+"
+              : weight > 0.53
+                ? "/"
+                : weight > 0.2
+                  ? "·"
+                  : ".",
+            x,
+            y,
+          );
+        }
+      }
+    });
+    resize.observe(canvas);
+    return () => resize.disconnect();
+  }, []);
+  return <canvas ref={ref} aria-hidden="true" />;
+}
+function Endpoint({ server }: { server: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 80 88"
+      fill="var(--paper)"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      aria-hidden="true"
+    >
+      {server ? (
+        [24, 12, 0].map((offset) => (
+          <g key={offset} transform={`translate(0 ${offset})`}>
+            <path d="M6 25 40 7 74 25V34L40 52 6 34Z" />
+            <path d="M6 25 40 43 74 25M40 43V52" fill="none" />
+            <path d="M12 32l10 5" strokeWidth="2.5" />
+            <circle cx="65" cy="34" r="1" fill="currentColor" />
+          </g>
+        ))
+      ) : (
+        <>
+          <rect x="19" y="7" width="42" height="74" rx="7" />
+          <path d="M34 12h12M33 75h14" strokeLinecap="round" />
+          <path d="M11 29Q11 25 15 25H49Q53 25 53 29V43Q53 47 49 47H23L15 53V47Q11 47 11 43Z" />
+          <path d="M19 33H45M19 39H34" />
+          <path data-receipt d="M42 53H69V66H42Z" fill="currentColor" />
+          <path
+            d="M49 59l3 3 5-6m-2 5 2 1 5-6"
+            stroke="var(--paper)"
+            fill="none"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+const states = [
+  "Ready to send",
+  "Message sent",
+  "Routing message",
+  "Syncing clients",
+  "Both clients synced",
+];
+export function SocketStudy() {
+  const [state, setState] = useState(0);
+  const [run, start] = useState(0);
+  const reduced = useReducedMotion();
+  const field = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!run) return;
+    const el = field.current!;
+    function finish() {
+      setState(4);
+      el.style.setProperty("--travel", "1");
+    }
+    if (reduced) {
+      finish();
+      return;
+    }
+    let previous = 0;
+    const clock = animate(0, 1, {
+      duration: 2.8,
+      ease: "linear",
+      onUpdate(t) {
+        const phase = t < 0.34 ? 1 : t < 0.56 ? 2 : 3;
+        if (previous !== phase) {
+          setState(phase);
+          previous = phase;
+        }
+        const p = phase === 1 ? t / 0.34 : phase === 2 ? 0 : (t - 0.56) / 0.44;
+        el.style.setProperty("--travel", String(p));
+      },
+      onComplete: finish,
+    });
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) {
+        clock.stop();
+        finish();
+      }
+    });
+    visibility.observe(el);
+    return () => {
+      visibility.disconnect();
+      clock.stop();
+    };
+  }, [run, reduced]);
+  return (
+    <div ref={field} data-state={state} className={styles.field}>
+      <div className={styles.surface}>
+        <Glyphs />
+        <svg
+          className={styles.lines}
+          viewBox="0 0 1000 280"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          fill="none"
+        >
+          {[
+            "M130 140H234L300 85H435L500 140",
+            "M500 140L435 195H300L234 140H130",
+            "M500 140H600L665 85H805L870 140",
+          ].map((d) => (
+            <g key={d}>
+              <path
+                d={d}
+                stroke="var(--muted)"
+                strokeOpacity=".65"
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                className={styles.signal}
+                d={d}
+                pathLength="1"
+                strokeWidth="3"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          ))}
+        </svg>
+        {["Parent", "Socket server", "Specialist"].map((name, i) => (
+          <div
+            key={name}
+            className={styles.node}
+            data-lit={
+              state === 4 ||
+              (i === 0 && state === 1) ||
+              (i === 1 && state === 2)
+            }
+          >
+            <Endpoint server={i === 1} />
+            <span>{name}</span>
+          </div>
+        ))}
+      </div>
+      <div className={styles.transport}>
+        <Button aria-label="Send message" onClick={() => start((n) => n + 1)}>
+          Send message <span aria-hidden="true">↗</span>
+        </Button>
+        <span role="status">{states[state]}</span>
+      </div>
+    </div>
+  );
+}

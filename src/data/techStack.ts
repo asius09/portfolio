@@ -18,10 +18,8 @@ import {
   IconBrandVercel,
   IconBrandNodejs,
   IconBrandOpenai,
-  IconSparkles,
-  IconTerminal2,
 } from "@tabler/icons-react";
-import { SiAnthropic } from "react-icons/si";
+import { SiClaude } from "react-icons/si";
 
 import {
   IconBrandMongodb,
@@ -149,7 +147,7 @@ export const stackGroups = [
       {
         key: "claude",
         label: "Claude",
-        icon: SiAnthropic,
+        icon: SiClaude,
         className: "text-amber-600 dark:text-amber-400",
       },
       {

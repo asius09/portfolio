@@ -1,0 +1,344 @@
+.swarm {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+}
+[data-playing] .swarm {
+  display: block;
+}
+.quota {
+  position: absolute;
+  font: 500 11px/1.4 var(--mono);
+  padding: 4px 7px;
+  background: var(--paper);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+[data-playing] .type-guides {
+  inset: 0;
+}
+[data-playing] .type-guides .nav-registration {
+  height: 8px;
+  background: linear-gradient(currentColor, currentColor) center/100% 1px
+    no-repeat;
+}
+[data-owner="edge"] {
+  --agent: #38658a;
+}
+[data-owner="rail"],
+[data-owner="controls"] {
+  --agent: #7044a9;
+}
+.next-rule,
+.inspection,
+.type-guides i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  background: var(--muted);
+  transform-origin: left;
+  opacity: 0.48;
+}
+.selection-frame,
+.type-guides {
+  position: absolute;
+  transform-origin: top left;
+}
+.selection-frame {
+  border: 1px solid currentColor;
+}
+.selection-frame i,
+.next-rule:after {
+  content: "";
+  position: absolute;
+  background: var(--paper);
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  top: -3px;
+  left: -3px;
+}
+.selection-frame i:nth-child(even),
+.next-rule:after {
+  left: calc(100% - 3px);
+}
+.selection-frame i:nth-child(n + 3) {
+  top: calc(100% - 3px);
+}
+.type-guides i {
+  width: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 12px,
+    transparent 12px 17px
+  );
+}
+.snap-ring {
+  position: absolute;
+  inset: -12px auto auto -12px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.agent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 500 11px/1.4 var(--mono);
+  color: #545557;
+  width: 17px;
+  will-change: transform;
+}
+.agent span {
+  width: max-content;
+  display: block;
+  color: white;
+  background: var(--agent, #535457);
+  padding: 3px 7px;
+  margin: -5px 0 0 15px;
+  border-radius: 2px 5px 5px;
+  white-space: nowrap;
+}
+.agent svg {
+  color: var(--agent);
+}
+.agent i {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  height: 3px;
+  background: var(--agent, #555);
+  transform-origin: right;
+  filter: blur(2px);
+}
+[data-owner="layout"],
+[data-owner="next"] {
+  --agent: #307958;
+}
+[data-owner="type"] {
+  --agent: #965825;
+}
+[data-owner="glass"],
+[data-owner="fill"] {
+  --agent: #7843bf;
+}
+@media (max-width: 700px) {
+  .agent {
+    font-size: 10px;
+  }
+  .agent span {
+    margin-left: 10px;
+  }
+}
+
+#top:has([data-playing]) .mast {
+  clip-path: inset(0 calc(100% - var(--nav-progress, 100%)) 0 0);
+}
+#top:has([data-playing]:not([data-playing="settled"]))
+  :is(main > :not(.intro), footer) {
+  opacity: 0;
+}
+.intro:has([data-playing]:not([data-playing="settled"])) {
+  border-color: transparent;
+}
+[data-playing="empty"] .swarm,
+[data-playing="agent"] .guides,
+[data-playing="empty"] .guides {
+  visibility: hidden;
+}
+[data-playing] .agent[data-owner="navigation"] {
+  --agent: #307958;
+}
+
+[data-playing] .agent {
+  opacity: 0;
+}
+
+[data-build] {
+  position: relative;
+  --cut: 100%;
+  --step: 0;
+}
+[data-build] > :not(.construction) {
+  opacity: var(--step);
+}
+[data-build] [data-mask],
+[data-build] div:has(> canvas) {
+  clip-path: inset(0 var(--cut) 0 0) !important;
+}
+[data-build] svg:has([data-layer]),
+[data-build] .invitation {
+  clip-path: inset(0 0 var(--cut) 0);
+}
+.construction {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+.construction .selection-frame {
+  inset: 0;
+  color: var(--muted);
+}
+.construction .agent {
+  opacity: 0;
+}
+.construction .agent i {
+  display: none;
+}
+
+.band[data-build]:before {
+  transform: scaleY(var(--step));
+  transform-origin: top;
+}
+.band[data-build="waiting"] {
+  border-color: transparent;
+}
+[data-owner="copy"] {
+  --agent: #395f99;
+}
+[data-build] [data-typeset] {
+  clip-path: inset(0 0 var(--copy-cut, 100%) 0);
+}
+.construction .type-guides {
+  inset: 0;
+  color: var(--muted);
+  opacity: 0;
+}
+.construction[data-axis] .agent span {
+  margin-top: -46px;
+}
+.construction[data-axis] .selection-frame:before,
+.construction[data-axis] .selection-frame:after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px dashed currentColor;
+  opacity: 0.42;
+}
+.construction[data-axis] .selection-frame:after {
+  inset: 0 auto 0 50%;
+  border-left: 1px dashed currentColor;
+  border-top: 0;
+}
+.swarm-ruler {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  font: 500 10px/1.25 var(--mono);
+  letter-spacing: 0.025em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.swarm-ruler span {
+  position: absolute;
+  transform: translate(-50%, -125%);
+  background: var(--paper);
+  padding-inline: 5px;
+}
+.swarm-ruler span:before,
+.swarm-ruler span:after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 5px;
+  top: 4px;
+  right: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 5px
+  );
+  opacity: 0.6;
+}
+.swarm-ruler span:after {
+  left: 100%;
+}
+.scan-edge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--ink);
+  box-shadow: 0 0 5px var(--paper);
+  opacity: 0;
+}
+[data-axis="down"] .scan-edge {
+  inset: 0 0 auto;
+  width: auto;
+  height: 1px;
+}
+.scan-edge:before,
+.scan-edge:after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  top: -3px;
+  left: -3px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+[data-axis="down"] .scan-edge:after {
+  left: calc(100% - 3px);
+}
+[data-axis="right"] .scan-edge:after {
+  top: calc(100% - 3px);
+}
+@media (max-width: 700px) {
+  .swarm-ruler {
+    font-size: 9px;
+  }
+}
+.nav-registration {
+  position: absolute;
+  height: 8px;
+  border-inline: 1px solid currentColor;
+  color: #307958;
+  top: 0;
+  transform-origin: left;
+  background: linear-gradient(currentColor, currentColor) center/100% 1px
+    no-repeat;
+  opacity: 0;
+}
+@media (max-width: 360px) {
+  #experience-section .construction[data-axis] .agent span {
+    margin-top: -63px;
+  }
+  #experience-section .construction [data-owner="type"] span {
+    margin-top: 9px;
+  }
+}
+.peel-mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+[data-peeling] .peel-control {
+  cursor: grabbing;
+  opacity: 0;
+}
+[data-peeling] .guides i:last-child {
+  visibility: hidden;
+}
+
+.character-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .character-stage {
+    display: none;
+  }
+}

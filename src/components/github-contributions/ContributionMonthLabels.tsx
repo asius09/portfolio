@@ -7,11 +7,12 @@ interface MonthLabelItem {
 }
 
 interface ContributionMonthLabelsProps {
+  columns: number;
   monthLabels: MonthLabelItem[];
 }
 
 export const ContributionMonthLabels: React.FC<ContributionMonthLabelsProps> =
-  React.memo(({ monthLabels }) => {
+  React.memo(({ monthLabels, columns }) => {
     return (
       <div
         aria-hidden
@@ -22,9 +23,9 @@ export const ContributionMonthLabels: React.FC<ContributionMonthLabelsProps> =
             key={`${month.name}-${month.col}-${idx}`}
             className={cn(
               "text-muted-foreground absolute top-0 max-w-16 truncate text-[10px] font-medium whitespace-nowrap sm:text-xs",
-              idx % 2 === 1 && "hidden sm:inline"
+              idx % 2 === 1 && "hidden sm:inline",
             )}
-            style={{ left: `${(month.col / 52) * 100}%` }}
+            style={{ left: `${(month.col / columns) * 100}%` }}
           >
             {month.name}
           </span>

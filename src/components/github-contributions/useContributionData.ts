@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import fallbackContributions from "@/data/contributionsFallback.json";
 import type { ContributionDay, WeekData } from "./types";
-import { TOTAL_SLOTS, MONTH_SHORT } from "./constants";
+import { calendarWeeks } from "./calendar";
+import { MONTH_SHORT } from "./constants";
 import {
   parseUTC,
   formatRangeShort,
@@ -20,6 +21,9 @@ export function useContributionData({
   initialData,
   initialTotal,
 }: UseContributionDataProps) {
+  const [source, setSource] = useState(
+    initialData?.length ? "provided" : "snapshot",
+  );
   const [contributions, setContributions] = useState<ContributionDay[]>(() => {
     if (initialData && initialData.length > 0) return initialData;
     return (fallbackContributions.contributions || []) as ContributionDay[];
@@ -32,13 +36,15 @@ export function useContributionData({
 
   useEffect(() => {
     if (initialData && initialData.length > 0) {
+      setSource("provided");
       setContributions(initialData);
       setTotalCount(
-        initialTotal ?? initialData.reduce((acc, c) => acc + c.count, 0)
+        initialTotal ?? initialData.reduce((acc, c) => acc + c.count, 0),
       );
       return;
     }
 
+    let current = true;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000);
 
@@ -48,24 +54,14 @@ export function useContributionData({
         if (!res.ok) return;
         const json = await res.json();
         if (json.contributions?.length > 0) {
-          setTotalCount((prev) =>
-            json.totalContributions !== undefined &&
-            json.totalContributions !== prev
-              ? json.totalContributions
-              : prev
+          if (!current) return;
+          const days: ContributionDay[] = json.contributions;
+          setTotalCount(
+            json.totalContributions ??
+              days.reduce((sum, d) => sum + d.count, 0),
           );
-          setContributions((prev) => {
-            if (
-              prev.length === json.contributions.length &&
-              prev[prev.length - 1]?.date ===
-                json.contributions[json.contributions.length - 1]?.date &&
-              prev[prev.length - 1]?.count ===
-                json.contributions[json.contributions.length - 1]?.count
-            ) {
-              return prev;
-            }
-            return json.contributions;
-          });
+          setContributions(days);
+          setSource(json.source === "scraping" ? "public" : "github");
         }
       } catch {
       } finally {
@@ -76,31 +72,22 @@ export function useContributionData({
     loadData();
 
     return () => {
+      current = false;
       clearTimeout(timeoutId);
       controller.abort();
     };
   }, [endpoint, initialData, initialTotal]);
 
   const weeksData = useMemo<WeekData[]>(() => {
-    let slice = contributions;
-    if (slice.length > TOTAL_SLOTS) {
-      slice = slice.slice(slice.length - TOTAL_SLOTS);
-    } else if (slice.length < TOTAL_SLOTS) {
-      const pad: ContributionDay[] = Array.from(
-        { length: TOTAL_SLOTS - slice.length },
-        () => ({ date: "", count: 0 })
-      );
-      slice = [...pad, ...slice];
-    }
-
+    const calendar = calendarWeeks(contributions);
     const today = new Date();
     today.setHours(23, 59, 59, 999);
 
     const weeks: WeekData[] = [];
     let maxWeeklyCommits = 1;
 
-    for (let w = 0; w < 52; w++) {
-      const weekDays = slice.slice(w * 7, (w + 1) * 7);
+    for (let w = 0; w < calendar.length; w++) {
+      const weekDays = calendar[w];
       const commits = weekDays.reduce((acc, d) => acc + d.count, 0);
       if (commits > maxWeeklyCommits) maxWeeklyCommits = commits;
 
@@ -138,13 +125,12 @@ export function useContributionData({
   }, [contributions]);
 
   const monthLabels = useMemo(() => {
-    if (contributions.length === 0) return [];
-    const visible = contributions.slice(-TOTAL_SLOTS);
+    const calendar = weeksData;
     const labels: { name: string; col: number }[] = [];
     let lastMonth = -1;
 
-    for (let w = 0; w < 52; w++) {
-      const day = visible[w * 7];
+    for (let w = 0; w < calendar.length; w++) {
+      const day = calendar[w].days.find((d) => d.date);
       const d = day?.date ? parseUTC(day.date) : null;
       if (!d) continue;
       const month = d.getUTCMonth();
@@ -161,10 +147,11 @@ export function useContributionData({
       }
       return true;
     });
-  }, [contributions]);
+  }, [weeksData]);
 
   return {
     contributions,
+    source,
     totalCount,
     weeksData,
     monthLabels,

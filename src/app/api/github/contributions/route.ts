@@ -1,3 +1,4 @@
+import { parseGithubCalendar } from "@/lib/githubCalendar";
 import { NextResponse } from "next/server";
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN!;
@@ -41,7 +42,10 @@ export async function GET() {
 
         if (gqlRes.ok) {
           const { data } = await gqlRes.json();
-          if (data?.user?.contributionsCollection?.contributionCalendar) {
+          if (
+            data?.user?.contributionsCollection?.contributionCalendar?.weeks
+              ?.length
+          ) {
             const calendar =
               data.user.contributionsCollection.contributionCalendar;
             interface GQLDay {
@@ -84,26 +88,7 @@ export async function GET() {
 
     if (!scrapeRes.ok) throw new Error("Failed to fetch from GitHub");
 
-    const html = await scrapeRes.text();
-    const contributions: { date: string; count: number }[] = [];
-
-    const strategies = [
-      /data-count=["'](\d+)["'][^>]*?data-date=["'](\d{4}-\d{2}-\d{2})["']/gi,
-      /data-date=["'](\d{4}-\d{2}-\d{2})["'][^>]*?data-count=["'](\d+)["']/gi,
-      /data-level=["'](\d+)["'][^>]*?data-date=["'](\d{4}-\d{2}-\d{2})["']/gi,
-      /{"date":"(\d{4}-\d{2}-\d{2})","count":(\d+)/g,
-    ];
-
-    for (const regex of strategies) {
-      let match;
-      while ((match = regex.exec(html)) !== null) {
-        const count = parseInt(match[1].length > 4 ? match[2] : match[1], 10);
-        const date = match[1].length > 4 ? match[1] : match[2];
-        contributions.push({ count, date });
-      }
-      if (contributions.length > 0) break;
-    }
-
+    const contributions = parseGithubCalendar(await scrapeRes.text());
     return NextResponse.json({
       contributions,
       totalContributions: contributions.reduce((acc, c) => acc + c.count, 0),

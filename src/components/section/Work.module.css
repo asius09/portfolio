@@ -1,0 +1,237 @@
+.gallery {
+  position: relative;
+  margin-left: 2.4%;
+  --offset: clamp(30px, 3.7vw, 68px);
+}
+.target {
+  position: absolute;
+  top: 0;
+  scroll-margin-top: var(--space);
+}
+.project {
+  display: grid;
+  grid-template-columns: 51% 1fr;
+  gap: 5%;
+  align-items: start;
+}
+.visual {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2.18;
+  background: radial-gradient(
+    ellipse at 48% 55%,
+    #636468,
+    #1d1e21 63%,
+    #0e0f11
+  );
+  border-radius: 3px;
+  cursor: zoom-in;
+  isolation: isolate;
+}
+.visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: perspective(800px) translate(10%, 72%) rotateZ(14deg)
+    rotateY(-12deg) scale(2.25);
+  filter: grayscale(1) invert(1) brightness(0.82) contrast(1.09);
+  clip-path: inset(11.8% 28.3% 0 round 7% 7% 0 0);
+}
+.visual:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px white;
+}
+.visual:has(input:checked) {
+  cursor: zoom-out;
+}
+.slide:nth-child(2) .visual img {
+  filter: grayscale(1);
+  clip-path: inset(5.1% 28.3% 0 round 6% 6% 0 0);
+}
+.slide:nth-child(3) .visual img {
+  clip-path: inset(11.1% 18.2% 0 round 5% 5% 0 0);
+}
+.slide .visual:has(input:checked) img {
+  transform: none;
+  filter: none;
+  clip-path: inset(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visual img {
+    transition:
+      transform 0.55s var(--ease),
+      filter 0.4s,
+      clip-path 0.55s var(--ease);
+  }
+}
+.notes {
+  padding-top: var(--offset);
+}
+.notes h3 {
+  font-size: clamp(28px, 3.5vw, 63px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.07;
+}
+.notes > p {
+  font-size: var(--reading);
+  line-height: 1.35;
+  letter-spacing: -0.022em;
+  max-width: 23em;
+  min-height: 2.7em;
+  color: var(--muted);
+  margin-top: 0.55em;
+}
+.actions {
+  margin-top: clamp(5px, 1.6vw, 27px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.4em;
+  font-size: clamp(14px, 1.17vw, 21px);
+}
+.actions a,
+.actions > button,
+.list summary,
+.list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.actions a {
+  gap: 0.55em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 500;
+}
+.actions > button {
+  font-size: var(--label);
+  color: var(--muted);
+}
+.actions > button::after {
+  content: "+";
+  margin-left: 0.4em;
+}
+.actions:has(:popover-open) > button::after {
+  content: "−";
+}
+.actions > button:hover {
+  color: var(--ink);
+}
+.slides {
+  display: grid;
+}
+.slide {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.slide[aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.actions ul {
+  list-style: square;
+  padding-left: 1.25em;
+  margin: 1em 0;
+}
+.actions li {
+  margin-block: 0.4em;
+}
+.list {
+  position: absolute;
+  top: -0.1em;
+  right: 0;
+  font-size: var(--label);
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+}
+.list summary {
+  gap: 0.85em;
+  justify-content: flex-end;
+  margin-top: -0.45em;
+}
+.list summary::-webkit-details-marker {
+  display: none;
+}
+.list[open] {
+  padding: 8px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.controls {
+  display: flex;
+  position: absolute;
+  right: -10px;
+  top: calc(
+    var(--offset) + clamp(30px, 3.75vw, 68px) + var(--reading) * 3.25 +
+      clamp(5px, 1.6vw, 27px)
+  );
+}
+.controls button {
+  width: 42px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.controls button:hover {
+  background: var(--line);
+}
+@media (max-width: 1000px) {
+  .gallery {
+    --offset: 30px;
+  }
+  .notes > p {
+    min-height: 4.05em;
+  }
+  .actions {
+    margin-right: 76px;
+  }
+  .controls {
+    top: calc(var(--offset) + 30px + var(--reading) * 4.6 + 1.6vw);
+  }
+}
+@media (max-width: 700px) {
+  .gallery {
+    margin: 0;
+  }
+  .project {
+    display: block;
+  }
+  .list {
+    top: -44px;
+  }
+  .notes {
+    padding-top: 20px;
+  }
+  .notes > p {
+    min-height: 0;
+  }
+  .controls {
+    top: auto;
+    bottom: 0;
+  }
+  .actions {
+    margin-top: 8px;
+  }
+}
+@media (scripting: none) {
+  .slides {
+    display: block;
+  }
+  .gallery .slide[aria-hidden] {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .gallery .slide {
+    margin-bottom: 40px;
+    clip-path: none !important;
+  }
+  .controls,
+  .list {
+    display: none;
+  }
+}

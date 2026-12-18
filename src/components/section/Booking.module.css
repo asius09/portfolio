@@ -1,0 +1,352 @@
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+  --blueprint: var(--ink);
+  --rule: var(--line);
+  padding: 0;
+}
+.label,
+.diagram span,
+.controls output {
+  font: 400 0.8125rem/1.55 var(--mono);
+  color: var(--blueprint);
+}
+.label {
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.intro {
+  margin-block: 22px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: end;
+}
+.intro h3 {
+  font-size: 2.5rem;
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.intro p,
+.note {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  max-width: 40ch;
+  line-height: 1.5;
+}
+.study {
+  border-block: 1px solid var(--rule);
+  background: radial-gradient(var(--line) 0.8px, transparent 1px) center/18px
+    18px;
+  padding-block: 24px;
+}
+.diagram {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4%;
+  padding-block: 22px;
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.diagram span {
+  display: block;
+  text-align: center;
+  margin-top: 12px;
+  letter-spacing: 0;
+}
+.trace {
+  position: relative;
+  height: 92px;
+}
+.trace svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--blueprint);
+}
+.trace path {
+  vector-effect: non-scaling-stroke;
+}
+.trace path[data-received="false"] {
+  stroke: #576785;
+  stroke-dasharray: 3 4;
+}
+.trace span {
+  margin: 0;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  background: var(--paper);
+  border: 1px solid;
+  padding: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trace i {
+    position: absolute;
+    top: calc(50% - 4px);
+    left: 0;
+    width: 50%;
+    height: 8px;
+    background: linear-gradient(
+      90deg,
+      transparent calc(100% - 8px),
+      var(--ink) 0
+    );
+    animation: send var(--duration, 400ms) ease-out both;
+  }
+  @keyframes send {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+.controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.controls button {
+  background: var(--blueprint);
+  color: var(--paper);
+  padding: 14px 22px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.controls button:hover {
+  background: var(--muted);
+}
+.controls button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.note {
+  margin-top: 24px;
+  font-size: 0.9375rem;
+  max-width: 64ch;
+}
+@media (max-width: 760px) {
+  .intro {
+    grid-template-columns: 1fr;
+  }
+  .intro h3 {
+    font-size: 9vw;
+  }
+}
+@media (max-width: 600px) {
+  .trace span {
+    line-height: 1;
+    top: 112%;
+    padding: 0;
+    border: none;
+  }
+  .diagram {
+    padding-bottom: 52px;
+  }
+  .controls {
+    align-items: start;
+    flex-direction: column;
+  }
+  .controls button {
+    width: 100%;
+  }
+}
+.copy {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.copy p:global(.lead) {
+  max-width: 29ch;
+}
+.studyLine,
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-block: 1px solid var(--line);
+  min-height: 58px;
+  gap: 12px;
+  font: var(--label) / 1.4 var(--mono);
+}
+.studyLine {
+  margin-top: clamp(30px, 4vw, 65px);
+}
+.studyLine > button,
+.transport button {
+  min-height: 44px;
+  cursor: pointer;
+  text-align: left;
+  font:
+    500 max(15px, var(--label)) / 1.25 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.studyLine > button:after {
+  content: "\00a0+";
+}
+.studyLine > button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.surface {
+  height: clamp(215px, 25vw, 394px);
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.surface canvas,
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+:global([data-theme="dark"]) .surface canvas {
+  filter: invert(1);
+}
+.field {
+  --sent: #00766d;
+  --processing: #a25008;
+}
+:global([data-theme="dark"]) .field {
+  --sent: #71d3c5;
+  --processing: #ffbb66;
+}
+.node {
+  position: relative;
+  text-align: center;
+  width: 26%;
+}
+.node svg {
+  width: clamp(58px, 7vw, 104px);
+  margin: auto;
+}
+.node span {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: var(--label) / 1.55 var(--mono);
+  background: var(--paper);
+  padding-inline: 5px;
+}
+.node[data-lit="true"],
+.field[data-state="4"] .transport {
+  color: var(--sent);
+}
+.field[data-state="2"] .node[data-lit="true"] {
+  color: var(--processing);
+}
+.field[data-state="2"] .node[data-lit="true"] g:nth-child(3) {
+  transform: translateY(-7px);
+}
+.signal {
+  stroke: var(--sent);
+  stroke-dasharray: 0.09 0.91;
+  stroke-dashoffset: calc(0.09 - var(--travel, 0) * 1.09);
+  visibility: hidden;
+}
+.field[data-state="1"] .lines g:first-child .signal,
+.field[data-state="3"] .lines g:not(:first-child) .signal {
+  visibility: visible;
+}
+.field[data-state="4"] .lines g:not(:first-child) .signal {
+  visibility: visible;
+  stroke-dasharray: none;
+  stroke-width: 1.5;
+}
+.transport {
+  min-height: 72px;
+}
+.transport button {
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0 18px;
+}
+.transport button span {
+  display: inline-block;
+  margin-left: 12px;
+}
+.transport button:is(:hover, :focus-visible) {
+  background: var(--sent);
+}
+.transport button:hover span {
+  transform: translate(2px, -2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .node,
+  .node g,
+  .transport button,
+  .transport button span {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      transform 0.28s var(--ease);
+  }
+}
+@media (max-width: 900px) {
+  .copy {
+    display: block;
+  }
+  .copy p:global(.lead) {
+    margin-top: 18px;
+    max-width: 40ch;
+  }
+}
+@media (max-width: 600px) {
+  .studyLine,
+  .transport,
+  .node span {
+    font-size: 11px;
+  }
+  .studyLine > button,
+  .transport button {
+    font-size: 13px;
+  }
+  .studyLine > button,
+  .transport > span {
+    text-align: right;
+  }
+  .transport button {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .transport button span {
+    margin-left: 3px;
+  }
+}
+
+.field:not([data-state="4"]) :is([data-receipt], [data-receipt] + path) {
+  opacity: 0;
+}
+.field[data-state="4"] [data-receipt] {
+  transition: opacity 0.25s;
+}
+@media (max-width: 600px) {
+  .studyLine > button {
+    flex: none;
+    max-width: 52%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field[data-state="1"] canvas,
+  .field[data-state="3"] canvas {
+    mask-image: linear-gradient(90deg, #0008 38%, #000 50%, #0008 62%);
+    mask-size: 200% 100%;
+    mask-position: calc(100% - var(--travel, 0) * 100%) 0;
+  }
+}

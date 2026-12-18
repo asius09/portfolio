@@ -40,6 +40,7 @@ export interface WeekData {
 }
 
 export interface GithubContributionCardProps {
+  embedded?: boolean;
   username?: string;
   endpoint?: string;
   data?: ContributionDay[];
@@ -67,7 +68,7 @@ export type ShowTooltipFn = (
   target: HTMLElement,
   title: string,
   count: number,
-  activeDays?: number
+  activeDays?: number,
 ) => void;
 
 export type HideTooltipFn = () => void;

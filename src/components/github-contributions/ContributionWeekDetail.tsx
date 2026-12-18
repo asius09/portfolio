@@ -51,13 +51,15 @@ export const ContributionWeekDetail: React.FC<ContributionWeekDetailProps> =
                   <span className="text-foreground font-medium">
                     {week.commits}
                   </span>{" "}
-                  {week.commits === 1 ? "commit" : "commits"} across repositories
+                  {week.commits === 1 ? "contribution" : "contributions"} across
+                  repositories
                 </p>
                 <p className="text-muted-foreground">
                   <span className="text-foreground font-medium">
                     {week.activeDays}
                   </span>{" "}
-                  out of 7 active days this week
+                  active days out of{" "}
+                  {week.days.filter((day) => day.date).length}
                 </p>
                 {week.maxDayCount > 0 && (
                   <p className="text-muted-foreground">
