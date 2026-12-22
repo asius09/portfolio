@@ -1110,12 +1110,12 @@ body {
 }
 #top .intro {
   min-height: 0;
-  padding-block: clamp(93px, 10svh, 110px) clamp(22px, 3svh, 44px);
+  padding-block: clamp(98px, 10.6svh, 118px) clamp(22px, 3svh, 44px);
 }
 
 .intro > .shortcut {
   position: absolute;
-  top: clamp(50px, 5.8svh, 70px);
+  top: clamp(40px, 4.6svh, 56px);
   right: calc(var(--edge) + 3vw);
   transform: translateY(-43%) perspective(560px) rotateX(46deg) rotateZ(31deg);
   transform-style: preserve-3d;
@@ -1141,7 +1141,24 @@ body {
   padding: 7px 8px 10px;
   display: flex;
   gap: 6px;
+}
+.shortcut-key {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
+  display: block;
+  transform-style: preserve-3d;
+}
+.shortcut-key:focus-visible {
+  outline: none;
+}
+.shortcut-key:focus-visible span {
+  outline: 2px solid var(--muted);
+  outline-offset: 2px;
 }
 .intro > .shortcut::before {
   content: "";
@@ -1166,6 +1183,13 @@ body {
   background: color-mix(in srgb, var(--ink) 38%, transparent);
   box-shadow: 0 0 6px color-mix(in srgb, var(--ink) 30%, transparent);
   pointer-events: none;
+  transition:
+    background var(--duration-fast) var(--ease-smooth-out),
+    box-shadow var(--duration-fast) var(--ease-smooth-out);
+}
+.intro > .shortcut:has([data-held])::after {
+  background: var(--availability);
+  box-shadow: 0 0 8px var(--availability);
 }
 .shortcut span {
   position: relative;
@@ -1218,7 +1242,8 @@ body {
   place-items: center;
   font-style: normal;
 }
-.shortcut:is(:hover, :focus-visible) span {
+.shortcut-key:is(:hover, :focus-visible) span,
+.shortcut span[data-held] {
   color: var(--signal);
 }
 .shortcut span:hover {
@@ -1235,7 +1260,7 @@ body {
 }
 @media (max-width: 700px) {
   #top .intro {
-    padding-top: 88px;
+    padding-top: 94px;
   }
   .shortcut span {
     width: 45px;
@@ -1327,7 +1352,7 @@ body {
 }
 
 .shortcut span[data-held],
-.shortcut:active span {
+.shortcut-key:active span {
   transform: translateZ(3px);
   box-shadow:
     inset 0 1px 3px #00000045,
@@ -1345,7 +1370,7 @@ body {
       color 150ms;
   }
   .intro .shortcut span[data-held],
-  .intro .shortcut:active span {
+  .intro .shortcut-key:active span {
     transition-duration: 55ms;
   }
 }

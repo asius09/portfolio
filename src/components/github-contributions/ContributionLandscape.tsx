@@ -44,6 +44,8 @@ import {
   pinchAnchor,
 } from "./terrainCamera";
 import type { WeekData } from "./types";
+import { setFaviconPalette } from "../../lib/favicon";
+import { sound } from "../../lib/sound";
 import styles from "./Landscape.module.css";
 
 const views = ["Terrain", "Calendar", "Weekly"] as const;
@@ -75,8 +77,13 @@ function Surface({
   const renderer = useRef<ReturnType<typeof createRenderer>>(undefined);
   const camera = useRef<Camera>({ ...initialCamera });
   const selected = useRef(index);
+  const prevSelected = useRef(index);
+  const activeMix = useRef(1);
   const pinching = useRef(false);
   const motionClock = useRef<ReturnType<typeof animate> | null>(null);
+  const focusClock = useRef<ReturnType<typeof animate> | null>(null);
+  const paletteClock = useRef<ReturnType<typeof animate> | null>(null);
+  const mountedPalette = useRef(false);
   const drag = useRef<{
     x: number;
     angle: number;
@@ -93,11 +100,17 @@ function Surface({
     ? `${week.rangeLong} · ${week.commits} contributions`
     : describe(cell);
   function draw() {
-    renderer.current?.draw(camera.current, selected.current);
+    renderer.current?.draw(
+      camera.current,
+      selected.current,
+      prevSelected.current,
+      activeMix.current,
+    );
   }
   useEffect(() => {
     const node = canvas.current!;
     renderer.current = createRenderer(node, cells, weeks);
+    activeMix.current = 1;
     draw();
     const observer = new MutationObserver(() => {
       renderer.current?.palette();
@@ -109,16 +122,73 @@ function Surface({
     });
     return () => {
       observer.disconnect();
+      focusClock.current?.stop();
+      paletteClock.current?.stop();
       renderer.current = undefined;
     };
   }, [cells, weeks]);
   useEffect(() => {
-    renderer.current?.palette();
+    if (!renderer.current) return;
+    const reducedMotion = matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (!mountedPalette.current || reducedMotion) {
+      mountedPalette.current = true;
+      renderer.current.palette();
+      renderer.current.setPaletteBlend(1);
+      draw();
+      return;
+    }
+    paletteClock.current?.stop();
+    renderer.current.captureSnapshot();
+    renderer.current.palette();
+    renderer.current.setPaletteBlend(0);
     draw();
+    const anim = animate(0, 1, {
+      duration: 0.26,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate(t) {
+        renderer.current?.setPaletteBlend(t);
+        draw();
+      },
+      onComplete() {
+        renderer.current?.setPaletteBlend(1);
+        draw();
+      },
+    });
+    paletteClock.current = anim;
+    return () => anim.stop();
   }, [palette]);
   useEffect(() => {
+    const prev = selected.current;
     selected.current = index;
-    draw();
+    const reducedMotion = matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prev === index || reducedMotion) {
+      prevSelected.current = index;
+      activeMix.current = 1;
+      draw();
+      return;
+    }
+    focusClock.current?.stop();
+    prevSelected.current = prev;
+    activeMix.current = 0;
+    const anim = animate(0, 1, {
+      duration: 0.24,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate(t) {
+        activeMix.current = t;
+        draw();
+      },
+      onComplete() {
+        prevSelected.current = index;
+        activeMix.current = 1;
+        draw();
+      },
+    });
+    focusClock.current = anim;
+    return () => anim.stop();
   }, [index, cells]);
   useEffect(() => {
     if (!terrain) return;
@@ -217,8 +287,15 @@ function Surface({
       motion.removeEventListener("change", finish);
     };
   }, [terrain, weekly, angle, zoom]);
-  const rotate = setAngle;
-  const magnify = (v: number) => setZoom(limitZoom(v));
+  const rotate = (v: React.SetStateAction<number>) => {
+    sound.rotate();
+    setAngle(v);
+  };
+  const magnify = (v: number) => {
+    const next = limitZoom(v);
+    if (next !== zoom) sound.zoom(next > zoom ? 1 : -1);
+    setZoom(next);
+  };
   function inspect(e: React.PointerEvent<HTMLCanvasElement>) {
     const node = e.currentTarget,
       r = node.getBoundingClientRect();
@@ -285,8 +362,10 @@ function Surface({
             drag.current = null;
           }}
           onPointerUp={(e) => {
-            if (!drag.current?.moved && !pinching.current && e.isPrimary)
+            if (!drag.current?.moved && !pinching.current && e.isPrimary) {
               inspect(e);
+              sound.selectStep(Math.min(1, cell.count / 12));
+            }
             drag.current = null;
           }}
           onPointerMove={(e) => {
@@ -332,7 +411,11 @@ function Surface({
             type="button"
             aria-label={weekly ? "Previous week" : "Previous day"}
             disabled={weekly ? !cell.col : !index}
-            onClick={() => (weekly ? moveWeek(-1) : select(index - 1))}
+            onClick={() => {
+              sound.selectStep(Math.min(1, cell.count / 12));
+              if (weekly) moveWeek(-1);
+              else select(index - 1);
+            }}
           >
             <IconArrowLeft aria-hidden />
           </Button>
@@ -349,13 +432,17 @@ function Surface({
                 ? cell.col === weeks.length - 1
                 : index === cells.length - 1
             }
-            onClick={() => (weekly ? moveWeek(1) : select(index + 1))}
+            onClick={() => {
+              sound.selectStep(Math.min(1, cell.count / 12));
+              if (weekly) moveWeek(1);
+              else select(index + 1);
+            }}
           >
             <IconArrowRight aria-hidden />
           </Button>
         </div>
         <div className={styles.options}>
-          <Popover>
+          <Popover onOpenChange={(nextOpen) => sound.pop(nextOpen)}>
             <PopoverTrigger className={styles.optionsTrigger}>
               <IconAdjustmentsHorizontal aria-hidden />
               View options <IconChevronDown aria-hidden />
@@ -487,7 +574,13 @@ export function ContributionLandscape() {
             {formatDayLabel(cells[0].date)} –{" "}
             {formatDayLabel(cells.at(-1)!.date)} ·{" "}
           </span>
-          <a href="https://github.com/asius09">GitHub ↗</a>
+          <a
+            href="https://github.com/asius09"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
         </div>
         <div
           ref={tabs}
@@ -504,7 +597,10 @@ export function ContributionLandscape() {
               key={label}
               aria-selected={view === label}
               tabIndex={view === label ? 0 : -1}
-              onClick={() => setView(label)}
+              onClick={() => {
+                sound.tab(i);
+                setView(label);
+              }}
               onKeyDown={(e) => {
                 const keys: Record<string, number> = {
                   ArrowRight: (i + 1) % views.length,
@@ -515,6 +611,7 @@ export function ContributionLandscape() {
                 if (!Object.hasOwn(keys, e.key)) return;
                 e.preventDefault();
                 const next = keys[e.key];
+                sound.tab(next);
                 setView(views[next]);
                 tabs.current?.querySelectorAll("button")[next].focus();
               }}
@@ -549,6 +646,7 @@ export function ContributionLandscape() {
             <Button
               type="button"
               onClick={() => {
+                sound.selectStep(1);
                 select(peak.i);
                 if (view === "Weekly") setView("Calendar");
               }}
@@ -556,7 +654,7 @@ export function ContributionLandscape() {
               <IconMountain aria-hidden /> Peak day
             </Button>
             <div className={styles.palette}>
-              <Popover>
+              <Popover onOpenChange={(nextOpen) => sound.pop(nextOpen)}>
                 <PopoverTrigger
                   aria-label="Change color palette"
                   className={`${styles.key} ${styles.paletteTrigger}`}
@@ -577,7 +675,13 @@ export function ContributionLandscape() {
                   <PopoverTitle className="sr-only">Color palette</PopoverTitle>
                   <RadioGroup
                     value={palette}
-                    onValueChange={(next) => next && setPalette(next)}
+                    onValueChange={(next) => {
+                      if (next && next !== palette) {
+                        sound.click(1.1);
+                        setFaviconPalette(next);
+                        setPalette(next);
+                      }
+                    }}
                     aria-label="Accent colors"
                     className={styles.radioGroup}
                   >

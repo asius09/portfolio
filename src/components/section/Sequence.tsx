@@ -142,6 +142,7 @@ export function Sequence() {
         <i />
       </div>
       <div className="type-guides" />
+      <div className="scan-edge" />
       <div className="inspection" />
       <div className="next-rule" />
       {Object.entries(tasks)

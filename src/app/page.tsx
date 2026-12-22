@@ -8,6 +8,7 @@ import { Workbench } from "@/components/section/Workbench";
 import { CareerRecord } from "@/components/section/Record";
 import { Footer } from "@/components/section/Footer";
 import { LuffyWalker } from "@/components/section/LuffyWalker";
+import { FaviconSync } from "@/components/ui/FaviconSync";
 import "./portfolio.css";
 // Refresh the elapsed time for ongoing roles.
 export const revalidate = 86400;
@@ -36,6 +37,7 @@ export default function Home() {
       </main>
       <Footer />
       <LuffyWalker />
+      <FaviconSync />
     </div>
   );
 }

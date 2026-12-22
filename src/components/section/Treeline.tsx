@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Footer.module.css";
+import { setFaviconOverride } from "../../lib/favicon";
+import { sound } from "../../lib/sound";
 
 const clock = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Kolkata",
@@ -45,19 +47,25 @@ export function Treeline() {
             )
           }
           onPointerLeave={() => engine.current?.leave()}
-          onClick={(e) =>
+          onClick={(e) => {
+            sound.splash();
             engine.current?.interact(
               e.nativeEvent.offsetX,
               e.nativeEvent.offsetY,
               true,
-            )
-          }
+            );
+          }}
         />
         <button
           type="button"
           className={styles.angler}
           aria-label="Fish with Luffy"
-          onClick={() => engine.current?.cast()}
+          onClick={() => {
+            sound.cast();
+            setFaviconOverride("luffy");
+            window.setTimeout(() => setFaviconOverride(null), 900);
+            engine.current?.cast();
+          }}
         />
       </div>
     </>

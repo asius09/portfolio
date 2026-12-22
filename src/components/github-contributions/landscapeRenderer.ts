@@ -21,6 +21,36 @@ export type Hit = { shape: Path2D; i: number };
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const tone = (fraction: number) => Math.ceil(Math.sqrt(fraction) * 4);
 
+const ACTIVE_ACCENTS: Record<
+  string,
+  { light: [string, string, string]; dark: [string, string, string] }
+> = {
+  monochrome: {
+    light: ["#111113", "#38383f", "rgba(17, 17, 19, 0.55)"],
+    dark: ["#ffffff", "#8e8e98", "rgba(255, 255, 255, 0.72)"],
+  },
+  green: {
+    light: ["#e45d26", "#963e16", "rgba(228, 93, 38, 0.45)"],
+    dark: ["#fbbf24", "#b45309", "rgba(251, 191, 36, 0.55)"],
+  },
+  blue: {
+    light: ["#ea580c", "#9a3412", "rgba(234, 88, 12, 0.45)"],
+    dark: ["#fb923c", "#c2410c", "rgba(251, 146, 60, 0.55)"],
+  },
+  amber: {
+    light: ["#2563eb", "#1e40af", "rgba(37, 99, 235, 0.45)"],
+    dark: ["#60a5fa", "#1d4ed8", "rgba(96, 165, 250, 0.55)"],
+  },
+  rose: {
+    light: ["#059669", "#065f46", "rgba(5, 150, 105, 0.45)"],
+    dark: ["#34d399", "#047857", "rgba(52, 211, 153, 0.55)"],
+  },
+  violet: {
+    light: ["#d97706", "#92400e", "rgba(217, 119, 6, 0.45)"],
+    dark: ["#fbbf24", "#b45309", "rgba(251, 191, 36, 0.55)"],
+  },
+};
+
 export function createRenderer(
   node: HTMLCanvasElement,
   cells: Cells,
@@ -51,7 +81,11 @@ export function createRenderer(
     ink = "",
     accent = "",
     accentSide = "",
+    accentStroke = "",
     dark = false;
+  let snapshot: HTMLCanvasElement | null = null;
+  let paletteBlend = 1;
+
   function palette() {
     const css = getComputedStyle(node);
     colors = Array.from({ length: 5 }, (_, i) =>
@@ -59,36 +93,63 @@ export function createRenderer(
     );
     ink = css.color;
     dark = document.documentElement.dataset.theme === "dark";
-    accent = dark ? "#f5f5f7" : "#111113";
-    accentSide = dark ? "#8e8e98" : "#38383f";
+    const themeName =
+      node.closest("[data-palette]")?.getAttribute("data-palette") ??
+      "monochrome";
+    const entry = ACTIVE_ACCENTS[themeName] ?? ACTIVE_ACCENTS.monochrome;
+    const [top, side, stroke] = dark ? entry.dark : entry.light;
+    accent = top;
+    accentSide = side;
+    accentStroke = stroke;
   }
   palette();
+
+  function captureSnapshot() {
+    if (!node.width || !node.height) return;
+    if (!snapshot) snapshot = document.createElement("canvas");
+    snapshot.width = node.width;
+    snapshot.height = node.height;
+    snapshot.getContext("2d")?.drawImage(node, 0, 0);
+  }
+
+  function setPaletteBlend(value: number) {
+    paletteBlend = value;
+  }
+
   let hits: Hit[] = [];
   const centers: number[] = [];
   const elevations: number[] = [];
-  function draw(camera: Camera, selected: number) {
+
+  function draw(
+    camera: Camera,
+    selected: number,
+    prevSelected = selected,
+    activeMix = 1,
+  ) {
     const { terrain: p, weekly: q, angle, zoom } = camera;
     const context = ctx!;
     const { dx, slope, dy, pitch, x0, y0 } = projection(angle, p, weeks.length);
     const scale = node.width / width;
     const selectedCell = cells[selected] ?? cells[0];
-    const z = Math.max(1, zoom);
-    if (z > 1) {
+    const prevCell = cells[prevSelected] ?? selectedCell;
+    const focusAt = (cell: Cells[number]) => {
       const fx =
-        x0 +
-        selectedCell.col * pitch +
-        selectedCell.row * dx +
-        (pitch * 0.9 + dx * 0.89) / 2;
+        x0 + cell.col * pitch + cell.row * dx + (pitch * 0.9 + dx * 0.89) / 2;
       const fy =
         mix(
-          y0 + selectedCell.row * dy + selectedCell.col * slope,
-          232 - (weeks[selectedCell.col]?.commits ?? 0) * (185 / maxWeek) * 0.5,
+          y0 + cell.row * dy + cell.col * slope,
+          232 - (weeks[cell.col]?.commits ?? 0) * (185 / maxWeek) * 0.5,
           q,
         ) -
-        p *
-          (selectedCell.count
-            ? 4 + Math.sqrt(selectedCell.count / max) * 51
-            : 0.5);
+        p * (cell.count ? 4 + Math.sqrt(cell.count / max) * 51 : 0.5);
+      return [fx, fy] as const;
+    };
+    const z = Math.max(1, zoom);
+    if (z > 1) {
+      const [fx0, fy0] = focusAt(prevCell);
+      const [fx1, fy1] = focusAt(selectedCell);
+      const fx = mix(fx0, fx1, activeMix);
+      const fy = mix(fy0, fy1, activeMix);
       const halfW = width / (2 * z);
       const halfH = height / (2 * z);
       const cx = Math.min(width - halfW, Math.max(halfW, fx));
@@ -129,7 +190,7 @@ export function createRenderer(
     }
     context.globalAlpha = 1;
     hits = [];
-    function block(cell: Cells[number], highlight: boolean) {
+    function block(cell: Cells[number], activeWeight: number) {
       const { row, col, count } = cell;
       const week = weeks[col];
       const x = x0 + col * pitch + row * dx;
@@ -147,8 +208,12 @@ export function createRenderer(
         c = dx * 0.89;
       centers[cell.i] = x + (a + c) / 2;
       elevations[cell.i] = y - z + b / 2;
-      const active = highlight || (q === 1 && col === selectedCell.col);
-      const top = active ? accent : colors[tone(intensity)];
+      const level = tone(intensity);
+      const baseTop = colors[level];
+      const baseSide = dark
+        ? colors[Math.max(0, level - 1)]
+        : colors[Math.min(4, level + 1)];
+
       function traceRoundedPoly(
         target: Path2D,
         points: number[],
@@ -177,7 +242,7 @@ export function createRenderer(
         }
         target.closePath();
       }
-      function face(fill: string, ...points: number[]) {
+      function buildFacePath(...points: number[]) {
         const path = new Path2D();
         if (p === 0 && q === 0) {
           path.roundRect(
@@ -194,35 +259,35 @@ export function createRenderer(
           );
           traceRoundedPoly(path, points, radius);
         }
+        return path;
+      }
+      function fillFace(fill: string, ...points: number[]) {
+        const path = buildFacePath(...points);
         context.fillStyle = fill;
         context.fill(path);
         footprint.addPath(path);
         return path;
       }
+
+      const sideX = dx < 0 ? a : 0,
+        sideOff = dx < 0 ? slope : 0;
+      const frontX = x + (dy >= 0 ? c : 0),
+        frontY = y + (dy >= 0 ? b : 0);
+
       if (z) {
-        const side = dx < 0 ? a : 0,
-          offset = dx < 0 ? slope : 0;
-        const level = tone(intensity);
-        const sideFill = active
-          ? accentSide
-          : dark
-            ? colors[Math.max(0, level - 1)]
-            : colors[Math.min(4, level + 1)];
-        face(
-          sideFill,
-          x + side,
-          y - z + offset,
-          x + side + c,
-          y + b - z + offset,
-          x + side + c,
-          y + b + offset,
-          x + side,
-          y + offset,
+        fillFace(
+          baseSide,
+          x + sideX,
+          y - z + sideOff,
+          x + sideX + c,
+          y + b - z + sideOff,
+          x + sideX + c,
+          y + b + sideOff,
+          x + sideX,
+          y + sideOff,
         );
-        const frontX = x + (dy >= 0 ? c : 0),
-          frontY = y + (dy >= 0 ? b : 0);
-        face(
-          top,
+        fillFace(
+          baseTop,
           frontX,
           frontY - z,
           frontX + a,
@@ -237,8 +302,9 @@ export function createRenderer(
           : "rgba(17, 17, 19, 0.22)";
         context.fill(footprint);
       }
-      const cap = face(
-        top,
+
+      const cap = fillFace(
+        baseTop,
         x,
         y - z,
         x + a,
@@ -248,21 +314,77 @@ export function createRenderer(
         x + c,
         y + b - z,
       );
-      if (q) {
-        context.globalAlpha = q;
-        context.fillStyle =
-          col === selectedCell.col
-            ? accent
-            : colors[tone(week.commits / maxWeek)];
+
+      // Cross-fade the active bar highlight cleanly so switching bars stays fluid.
+      if (activeWeight > 0.005) {
+        context.save();
+        context.globalAlpha = activeWeight;
+        if (z) {
+          const sideHighlight = buildFacePath(
+            x + sideX,
+            y - z + sideOff,
+            x + sideX + c,
+            y + b - z + sideOff,
+            x + sideX + c,
+            y + b + sideOff,
+            x + sideX,
+            y + sideOff,
+          );
+          context.fillStyle = accentSide;
+          context.fill(sideHighlight);
+          const frontHighlight = buildFacePath(
+            frontX,
+            frontY - z,
+            frontX + a,
+            frontY + slope - z,
+            frontX + a,
+            frontY + slope,
+            frontX,
+            frontY,
+          );
+          context.fillStyle = accentSide;
+          context.fill(frontHighlight);
+        }
+        context.fillStyle = accent;
         context.fill(cap);
+        context.lineWidth = 1.25;
+        context.strokeStyle = accentStroke;
+        context.stroke(cap);
+        context.restore();
+      }
+
+      if (q) {
+        const weekAlpha =
+          col === selectedCell.col
+            ? activeMix
+            : col === prevCell.col && prevCell.col !== selectedCell.col
+              ? 1 - activeMix
+              : 0;
+        context.globalAlpha = q;
+        context.fillStyle = colors[tone(week.commits / maxWeek)];
+        context.fill(cap);
+        if (weekAlpha > 0.005) {
+          context.globalAlpha = q * weekAlpha;
+          context.fillStyle = accent;
+          context.fill(cap);
+        }
         context.globalAlpha = 1;
       }
       hits.push({ shape: footprint, i: cell.i });
     }
+
+    const weightFor = (cell: Cells[number]) => {
+      if (cell.i === selected) return activeMix;
+      if (cell.i === prevSelected && prevSelected !== selected)
+        return 1 - activeMix;
+      return 0;
+    };
+
     if (q < 1) {
-      for (const cell of orders[(dy < 0 ? 2 : 0) + (slope < 0 ? 1 : 0)])
-        block(cell, false);
-      block(selectedCell, true);
+      for (const cell of orders[(dy < 0 ? 2 : 0) + (slope < 0 ? 1 : 0)]) {
+        if (cell.i !== selected) block(cell, weightFor(cell));
+      }
+      block(selectedCell, activeMix);
     }
     // A single continuous silhouette removes raster seams at the end of the fold.
     if (q > 0.9) {
@@ -277,18 +399,38 @@ export function createRenderer(
         const h = Math.max(3, (185 * week.commits) / maxWeek);
         const shape = new Path2D();
         shape.roundRect(x, 232 - h, pitch - 2, h, [4, 4, 1.5, 1.5]);
-        context.fillStyle =
-          col === selectedCell.col
-            ? accent
-            : colors[tone(week.commits / maxWeek)];
+        context.fillStyle = colors[tone(week.commits / maxWeek)];
         context.fill(shape);
+        const colAlpha =
+          col === selectedCell.col
+            ? activeMix
+            : col === prevCell.col && prevCell.col !== selectedCell.col
+              ? 1 - activeMix
+              : 0;
+        if (colAlpha > 0.005) {
+          context.save();
+          context.globalAlpha = (q - 0.9) * 10 * colAlpha;
+          context.fillStyle = accent;
+          context.fill(shape);
+          context.restore();
+        }
         hits.push({ shape, i: cell.i });
       }
       context.globalAlpha = 1;
     }
+
+    if (paletteBlend < 1 && snapshot && snapshot.width > 0) {
+      context.save();
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.globalAlpha = 1 - paletteBlend;
+      context.drawImage(snapshot, 0, 0);
+      context.restore();
+    }
   }
   return {
     palette,
+    captureSnapshot,
+    setPaletteBlend,
     draw,
     centers,
     elevations,

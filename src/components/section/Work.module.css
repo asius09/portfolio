@@ -4,7 +4,7 @@
 
 .header {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: clamp(22px, 3vw, 54px);
@@ -13,19 +13,22 @@
 .header :global(h2.index) {
   padding: 0;
   margin: 0;
-  font: 500 var(--chapter-size) / 1 var(--app-font);
+  font: 500 var(--chapter-size) / 0.98 var(--app-font);
   letter-spacing: -0.065em;
   color: var(--ink);
 }
 
 .allRepos {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 5px;
   min-height: 44px;
+  padding-bottom: 0.2em;
+  line-height: 1;
   font-size: 14px;
   font-weight: 500;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .allRepos:is(:hover, :focus-visible) {
@@ -42,27 +45,55 @@
 .row {
   position: relative;
   display: block;
-  padding: clamp(16px, 1.9vw, 30px) 14px;
-  margin-inline: -14px;
-  border-radius: 12px;
+  padding: clamp(18px, 2vw, 32px) 22px;
+  margin-inline: -22px;
+  border-radius: 14px;
+}
+
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    440px circle at var(--rx, 50%) var(--ry, 50%),
+    color-mix(in srgb, var(--ink) 5.5%, transparent),
+    transparent 74%
+  );
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 10% 90%, transparent),
+    linear-gradient(180deg, transparent, #000 18% 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 10% 90%, transparent),
+    linear-gradient(180deg, transparent, #000 18% 82%, transparent);
+  mask-composite: intersect;
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
 }
 
 .row + .row::after {
   content: "";
   position: absolute;
-  inset: 0 14px auto;
-  border-top: 1px solid var(--line);
-}
-
-.row[data-active="true"] {
-  background: radial-gradient(
-    420px circle at var(--rx, 50%) var(--ry, 50%),
-    color-mix(in srgb, var(--ink) 4.5%, transparent),
-    transparent 70%
+  inset: 0 22px auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--line) 10% 90%,
+    transparent
   );
 }
 
+.row[data-active="true"]::before {
+  opacity: 1;
+  transition: opacity var(--motion-hover-in) var(--ease-smooth-out);
+}
+
 .content {
+  position: relative;
+  z-index: 2;
   min-width: 0;
 }
 
@@ -129,11 +160,10 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: clamp(290px, 36%, 390px);
-  height: 264px;
+  width: clamp(276px, 32%, 348px);
   z-index: 8;
   pointer-events: none;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--ink) 14%, var(--line));
   background: color-mix(in srgb, var(--paper) 92%, var(--ink) 8%);
   backdrop-filter: blur(14px);
@@ -150,7 +180,6 @@
 .cardSlot {
   position: relative;
   width: 100%;
-  height: 100%;
 }
 
 .cursorSheen {
@@ -171,15 +200,14 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
-  padding: 10px 10px 8px;
+  padding: 6px 6px 7px;
 }
 
 .webFrame {
   position: relative;
-  flex: 1;
-  min-height: 0;
-  border-radius: 10px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 9px;
   overflow: hidden;
   background: color-mix(in srgb, var(--ink) 4%, var(--paper));
   border: 1px solid var(--line);
@@ -207,13 +235,13 @@
 
 .mobileStage {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 9px;
   background: radial-gradient(
     ellipse at 50% 45%,
     color-mix(in srgb, var(--ink) 5%, transparent),
@@ -267,14 +295,14 @@
 }
 
 .cardInnerBrain {
-  padding: 12px 14px 8px;
+  padding: 8px 10px 7px;
 }
 
 .brainScaler {
-  flex: 1;
-  min-height: 0;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  zoom: 0.68;
+  zoom: 0.64;
   mask-image: linear-gradient(black 84%, transparent);
 }
 
@@ -283,8 +311,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 7px 4px 0;
-  font-size: 12px;
+  padding: 6px 4px 1px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
@@ -424,7 +452,7 @@
   .title svg,
   .allRepos svg,
   .actions svg {
-    transition: transform 260ms var(--ease);
+    transition: transform var(--duration-fast) var(--ease-smooth-out);
   }
 
   .title a:is(:hover, :focus-visible) svg,
@@ -446,18 +474,30 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .row::before,
+  .title svg,
+  .allRepos svg,
+  .actions svg {
+    transition: none !important;
+  }
+  .shotCaption {
+    animation: none !important;
+  }
+}
+
 @media (max-width: 700px) {
   .list {
     font-size: 14px;
   }
 
   .row {
-    padding-inline: 8px;
-    margin-inline: -8px;
+    padding-inline: 12px;
+    margin-inline: -12px;
   }
 
   .row + .row::after {
-    inset-inline: 8px;
+    inset-inline: 12px;
   }
 
   .header {

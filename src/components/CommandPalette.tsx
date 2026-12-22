@@ -17,8 +17,12 @@ import {
   IconPlayerPlay,
   IconSearch,
   IconSun,
+  IconVolume,
+  IconVolumeOff,
 } from "@tabler/icons-react";
 import { CONTACT_EMAIL } from "@/data/contact";
+import { setFaviconOverride } from "../lib/favicon";
+import { sound } from "../lib/sound";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -46,8 +50,20 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copyStatus, setCopyStatus] = useState("");
+  const [muted, setMuted] = useState(false);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
+    setMuted(sound.isMuted());
+    return sound.subscribe(setMuted);
+  }, []);
+
+  useEffect(() => {
+    if (wasOpen.current !== open) {
+      sound.pop(open);
+      wasOpen.current = open;
+    }
+    setFaviconOverride(open ? "palette" : null);
     if (!open) {
       setCopyStatus("");
       return;
@@ -79,6 +95,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
           try {
             await navigator.clipboard.writeText(CONTACT_EMAIL);
             setCopyStatus("Copied");
+            sound.copy();
           } catch {
             setCopyStatus("Copy failed");
             window.prompt("Copy email address", CONTACT_EMAIL);
@@ -92,6 +109,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         hint: "PDF",
         icon: <IconFileDescription className="size-4" aria-hidden="true" />,
         run: () => {
+          sound.click();
           window.open("/bobby.pdf", "_blank", "noopener,noreferrer");
           onOpenChange(false);
         },
@@ -108,7 +126,24 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
             <IconMoon className="size-4" aria-hidden="true" />
           ),
         run: () => {
-          setTheme(resolvedTheme === "dark" ? "light" : "dark");
+          const toDark = resolvedTheme !== "dark";
+          sound.theme(toDark);
+          setTheme(toDark ? "dark" : "light");
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "toggle-sound",
+        group: "Actions",
+        label: muted ? "Enable sound effects" : "Mute sound effects",
+        hint: muted ? "Off" : "On",
+        icon: muted ? (
+          <IconVolumeOff className="size-4" aria-hidden="true" />
+        ) : (
+          <IconVolume className="size-4" aria-hidden="true" />
+        ),
+        run: () => {
+          sound.toggleMuted();
           onOpenChange(false);
         },
       },
@@ -119,6 +154,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         hint: "Animation",
         icon: <IconPlayerPlay className="size-4" aria-hidden="true" />,
         run: () => {
+          sound.click();
           onOpenChange(false);
           window.scrollTo({ top: 0, behavior: "instant" });
           requestAnimationFrame(() =>
@@ -128,13 +164,14 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
           );
         },
       },
-      ...SECTION_TARGETS.map(({ id, label, hint }) => ({
+      ...SECTION_TARGETS.map(({ id, label, hint }, idx) => ({
         id: "jump-" + id,
         group: "Jump to" as const,
         label,
         hint,
         icon: <IconArrowRight className="size-4" aria-hidden="true" />,
         run: () => {
+          sound.tab(idx);
           onOpenChange(false);
           requestAnimationFrame(() => {
             const target = document.getElementById(id);
@@ -145,7 +182,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         },
       })),
     ],
-    [copyStatus, onOpenChange, resolvedTheme, setTheme],
+    [copyStatus, muted, onOpenChange, resolvedTheme, setTheme],
   );
 
   const filtered = useMemo(() => {
@@ -185,11 +222,13 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         onOpenChange(false);
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
+        sound.hover(selectedIndex + 1);
         setSelectedIndex((i) =>
           filtered.length === 0 ? 0 : (i + 1) % filtered.length,
         );
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
+        sound.hover(Math.max(0, selectedIndex - 1));
         setSelectedIndex((i) =>
           filtered.length === 0
             ? 0

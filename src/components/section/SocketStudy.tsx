@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { TextMorph } from "torph/react";
 import { Button } from "@ui-sdk/react/button";
 import { animate, useReducedMotion } from "motion/react";
+import { sound } from "../../lib/sound";
 import styles from "./Booking.module.css";
 
 function Glyphs() {
@@ -147,6 +149,7 @@ export function SocketStudy() {
     const el = field.current!;
     function finish() {
       setState(4);
+      sound.packet(4);
       el.style.setProperty("--travel", "1");
     }
     if (reduced) {
@@ -161,6 +164,7 @@ export function SocketStudy() {
         const phase = t < 0.34 ? 1 : t < 0.56 ? 2 : 3;
         if (previous !== phase) {
           setState(phase);
+          if (phase === 1 || phase === 2) sound.packet(phase);
           previous = phase;
         }
         const p = phase === 1 ? t / 0.34 : phase === 2 ? 0 : (t - 0.56) / 0.44;
@@ -192,7 +196,10 @@ export function SocketStudy() {
         }}
         aria-label="Send a test message"
         aria-describedby="chat-status"
-        onClick={send}
+        onClick={() => {
+          sound.click();
+          send();
+        }}
       />
       <div className={styles.surface}>
         <Glyphs />
@@ -243,7 +250,9 @@ export function SocketStudy() {
       </div>
       <div className={styles.transport}>
         <span role="status" id="chat-status">
-          {states[state]}
+          <TextMorph duration={220} respectReducedMotion>
+            {states[state]}
+          </TextMorph>
         </span>
       </div>
     </div>

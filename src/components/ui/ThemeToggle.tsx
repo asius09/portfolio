@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
+import { sound } from "../../lib/sound";
 
 // Sample the leading edge at fixed heights so adjacent polygons interpolate continuously.
 function front(x: number, y: number) {
@@ -59,10 +60,12 @@ export function ThemeToggle() {
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       interrupted
     ) {
+      sound.theme(theme === "dark");
       setTheme(theme);
       return;
     }
     if (theme === resolvedTheme) return;
+    sound.theme(theme === "dark");
     const rect = button.getBoundingClientRect();
     const frames = front(rect.x + rect.width / 2, rect.y + rect.height / 2);
     const transition = document.startViewTransition(() => {

@@ -1,4 +1,4 @@
-import { IconBrandWhatsapp, IconMail } from "@tabler/icons-react";
+import { IconBrandWhatsappFilled, IconMailFilled } from "@tabler/icons-react";
 import { CONTACT_MAILTO } from "@/data/contact";
 import { socials } from "@/data/social";
 import { Treeline } from "./Treeline";
@@ -10,14 +10,16 @@ export function Footer({ quote }: { quote?: string }) {
       <h2>Let’s work together.</h2>
       <p>I’m open to full-time roles, remote or with relocation.</p>
       <nav aria-label="Contact">
-        <a href={CONTACT_MAILTO}>
-          <IconMail size={18} />
+        <a href={CONTACT_MAILTO} target="_blank" rel="noopener noreferrer">
+          <IconMailFilled size={18} />
           Email Bobby
         </a>
         {socials.map(({ Icon, href, ariaLabel }) => (
           <a
             key={href}
             href={href}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label={ariaLabel === "Twitter" ? "X" : ariaLabel}
             title={ariaLabel === "Twitter" ? "X" : ariaLabel}
           >
@@ -26,10 +28,12 @@ export function Footer({ quote }: { quote?: string }) {
         ))}
         <a
           href="https://wa.me/919315405304"
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="WhatsApp"
           title="WhatsApp"
         >
-          <IconBrandWhatsapp size={19} />
+          <IconBrandWhatsappFilled size={19} />
         </a>
       </nav>
       <Treeline />

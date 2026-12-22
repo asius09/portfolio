@@ -1,5 +1,5 @@
 import Script from "next/script";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
@@ -12,24 +12,54 @@ export const outfit = Outfit({
   display: "swap",
 });
 
+const SITE_URL = "https://asius.in";
+const SITE_TITLE = "Bobby — Full-Stack AI Engineer";
+const SITE_DESCRIPTION =
+  "Full-stack AI engineer in New Delhi building web, mobile, and AI products — from real-time chat and payment systems at BabySteps to semantic search and workflow tools.";
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
+
 export const metadata: Metadata = {
   title: {
-    default: "Bobby - Full-Stack AI Engineer",
-    template: "%s | Bobby",
+    default: SITE_TITLE,
+    template: "%s · Bobby",
   },
-  description:
-    "Bobby, full-stack AI engineer in New Delhi. Explore production mobile apps, payment systems and local-first software.",
-  metadataBase: new URL("https://asius.in"),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  applicationName: "asius.",
+  authors: [{ name: "Bobby", url: SITE_URL }],
+  creator: "Bobby",
+  publisher: "Bobby",
+  keywords: [
+    "Bobby",
+    "asius",
+    "Full-Stack AI Engineer",
+    "Next.js",
+    "TypeScript",
+    "React Native",
+    "AI Products",
+    "WebSockets",
+    "New Delhi",
+  ],
+  manifest: "/manifest.json",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://asius.in",
-    siteName: "Bobby",
-    title: "Bobby - Full-Stack AI Engineer",
+    url: SITE_URL,
+    siteName: "asius.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bobby - Full-Stack AI Engineer",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     creator: "@_asius",
   },
   robots: {
@@ -44,11 +74,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/favicon.svg",
+    icon: "/icon.svg",
+    shortcut: "/favicon.svg",
     apple: "/favicon.svg",
   },
   alternates: {
-    canonical: "https://asius.in",
+    canonical: SITE_URL,
   },
 };
 
@@ -113,9 +144,25 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Person",
               name: "Bobby",
-              url: "https://asius.in",
+              alternateName: "asius",
+              url: SITE_URL,
               jobTitle: "Full-Stack AI Engineer",
+              description: SITE_DESCRIPTION,
               email: CONTACT_EMAIL,
+              worksFor: {
+                "@type": "Organization",
+                name: "Babysteps",
+                url: "https://www.babysteps.world",
+              },
+              knowsAbout: [
+                "Full-Stack Engineering",
+                "AI Products",
+                "TypeScript",
+                "Next.js",
+                "React Native",
+                "PostgreSQL",
+                "WebSockets",
+              ],
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "New Delhi",
@@ -135,8 +182,10 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "Bobby",
-              url: "https://asius.in",
+              name: "asius.",
+              alternateName: "Bobby",
+              description: SITE_DESCRIPTION,
+              url: SITE_URL,
             }),
           }}
         />

@@ -2,27 +2,31 @@
 import { IconCommand } from "@tabler/icons-react";
 import { useState, useEffect, useRef } from "react";
 import { CommandPalette } from "../CommandPalette";
+import { bindSoundUnlock, sound } from "../../lib/sound";
 export function HeroShortcut() {
   const [open, setOpen] = useState(false);
-  const keys = useRef<HTMLButtonElement>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  function strike() {
-    const button = keys.current;
-    if (!button || button.getBoundingClientRect().bottom < 0) return;
-    const sound = (audio.current ??= new Audio("/click.mp3"));
-    sound.volume = 0.22;
-    sound.currentTime = 0;
-    void sound.play().catch(() => {});
+  const [cmdHeld, setCmdHeld] = useState(false);
+  const [kHeld, setKHeld] = useState(false);
+  const [cmdLatched, setCmdLatched] = useState(false);
+  const keys = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    bindSoundUnlock();
+  }, []);
+  function strike(rate = 1) {
+    const group = keys.current;
+    if (!group || group.getBoundingClientRect().bottom < 0) return;
+    sound.key(rate);
   }
   useEffect(() => {
-    const button = keys.current!;
     const held = new Set<string>();
     function sync() {
-      const modifier = [...held].some((code) => code !== "KeyK");
-      button.children[0].toggleAttribute("data-held", modifier);
-      button.children[1].toggleAttribute("data-held", held.has("KeyK"));
+      setCmdHeld([...held].some((code) => code !== "KeyK"));
+      setKHeld(held.has("KeyK"));
     }
     function change(e: KeyboardEvent) {
+      if (e.key === "Escape" && e.type === "keydown") {
+        setCmdLatched(false);
+      }
       const modifier = e.key === "Meta" || e.key === "Control";
       if (!modifier && e.key.toLowerCase() !== "k" && e.code !== "KeyK") return;
       const code = modifier ? e.code || e.key : "KeyK";
@@ -33,6 +37,7 @@ export function HeroShortcut() {
       } else {
         if (e.repeat || e.isComposing || held.has(code)) return;
         held.add(code);
+        if (code === "KeyK") setCmdLatched(false);
         if (
           !(
             e.target instanceof HTMLInputElement ||
@@ -45,12 +50,19 @@ export function HeroShortcut() {
     }
     function clear() {
       held.clear();
+      setCmdLatched(false);
       sync();
+    }
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Node && !keys.current?.contains(e.target)) {
+        setCmdLatched(false);
+      }
     }
     const controller = new AbortController();
     const options = { capture: true, signal: controller.signal };
     window.addEventListener("keydown", change, options);
     window.addEventListener("keyup", change, options);
+    window.addEventListener("pointerdown", outside, options);
     window.addEventListener("blur", clear, { signal: controller.signal });
     window.addEventListener("pagehide", clear, options);
     document.addEventListener("visibilitychange", clear, options);
@@ -58,27 +70,50 @@ export function HeroShortcut() {
   }, []);
   return (
     <>
-      <button
-        type="button"
+      <div
         className="shortcut"
         ref={keys}
-        aria-label="Open quick actions"
-        aria-keyshortcuts="Meta+K Control+K"
-        onClick={() => {
-          strike();
-          setOpen(true);
-        }}
-        title="Quick actions"
+        role="group"
+        aria-label="Quick actions shortcut"
       >
-        <span>
-          <i className="key-glyph">
-            <IconCommand size={23} stroke={1.85} aria-hidden />
-          </i>
-        </span>
-        <span>
-          <i className="key-glyph">K</i>
-        </span>
-      </button>
+        <button
+          type="button"
+          className="shortcut-key"
+          aria-label="Command key"
+          aria-pressed={cmdLatched}
+          title={cmdLatched ? "Release Command key" : "Press Command key"}
+          onPointerDown={(e) => {
+            if (e.button === 0) strike(cmdLatched ? 0.9 : 0.98);
+          }}
+          onClick={() => {
+            setCmdLatched((prev) => !prev);
+          }}
+        >
+          <span data-held={cmdHeld || cmdLatched ? "" : undefined}>
+            <i className="key-glyph">
+              <IconCommand size={23} stroke={1.85} aria-hidden />
+            </i>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="shortcut-key"
+          aria-label="Open quick actions"
+          aria-keyshortcuts="Meta+K Control+K"
+          title="Quick actions (K)"
+          onPointerDown={(e) => {
+            if (e.button === 0) strike(1.06);
+          }}
+          onClick={() => {
+            setCmdLatched(false);
+            setOpen(true);
+          }}
+        >
+          <span data-held={kHeld ? "" : undefined}>
+            <i className="key-glyph">K</i>
+          </span>
+        </button>
+      </div>
       <CommandPalette open={open} onOpenChange={setOpen} />
     </>
   );

@@ -69,8 +69,8 @@
   pointer-events: none;
 }
 :global([data-theme="dark"]) .angler::before {
-  filter: brightness(0.76) saturate(0.84) contrast(1.06) sepia(0.12)
-    hue-rotate(-8deg) drop-shadow(0 3px 6px rgba(2, 8, 16, 0.65));
+  filter: brightness(0.72) saturate(0.8) contrast(1.02) sepia(0.1)
+    hue-rotate(-6deg) drop-shadow(0 3px 6px rgba(2, 8, 16, 0.65));
 }
 :global([data-theme="dark"]) .angler::after {
   opacity: 0.16;

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
+import { sound } from "../../lib/sound";
 import styles from "./Workbench.module.css";
 
 type DisciplineItem = { title: string; art: ReactNode };
@@ -23,7 +24,10 @@ export function BenchControls({
           index={index}
           title={title}
           selected={index === selected}
-          choose={() => select(index === selected ? null : index)}
+          choose={() => {
+            sound.tab(index);
+            select(index === selected ? null : index);
+          }}
         >
           {art}
         </Discipline>

@@ -30,7 +30,7 @@ function formatTenure(start: string, end?: string) {
 }
 
 const SITE_PREVIEWS: Record<string, string> = {
-  Babysteps: "/babysteps-project.png",
+  Babysteps: "/babysteps-site.webp",
   "Only2U Fashion": "/o2u-project.webp",
 };
 
@@ -67,7 +67,12 @@ export function CareerRecord() {
       <div className={styles.record}>
         <RecordTimeline
           companies={companies}
-          education={{ qualification: education[0].qualification }}
+          education={{
+            qualification: education[0].qualification.replace(
+              /\s*\(BCA\)$/,
+              "",
+            ),
+          }}
         />
       </div>
     </section>

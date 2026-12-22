@@ -9,7 +9,7 @@ import {
   useReducedMotion,
   useSpring,
 } from "motion/react";
-import { IconArrowUpRight, IconBrandGithub } from "@tabler/icons-react";
+import { IconArrowUpRight, IconBrandGithubFilled } from "@tabler/icons-react";
 import {
   useCallback,
   useEffect,
@@ -19,12 +19,14 @@ import {
   type PointerEvent,
 } from "react";
 import { selectedWork, type ProjectEntry } from "@/data/workIndex";
+import { setFaviconOverride, type FaviconState } from "../../lib/favicon";
+import { sound } from "../../lib/sound";
 import { Brain } from "./Brain";
 import s from "./Work.module.css";
 
 const SMOOTH_OUT = [0.22, 1, 0.36, 1] as const;
-const CARD_SPRING = { stiffness: 320, damping: 28, mass: 0.55 };
-const TILT_SPRING = { stiffness: 260, damping: 24, mass: 0.6 };
+const CARD_SPRING = { stiffness: 250, damping: 30, mass: 0.72 };
+const TILT_SPRING = { stiffness: 220, damping: 26, mass: 0.65 };
 
 function MobileProjectPreview({
   item,
@@ -130,7 +132,10 @@ function MobileProjectPreview({
               data-focused={isFocused}
               aria-pressed={isFocused}
               aria-label={`Show ${shot.label}`}
-              onClick={() => setActiveShot(idx)}
+              onClick={() => {
+                sound.tab(idx);
+                setActiveShot(idx);
+              }}
               style={{
                 filter:
                   reduced || isFocused
@@ -325,6 +330,7 @@ export function Work() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [hoverCapable, setHoverCapable] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [suppressCard, setSuppressCard] = useState(false);
   const [shotIndex, setShotIndex] = useState(0);
 
   const cardX = useSpring(0, CARD_SPRING);
@@ -351,16 +357,24 @@ export function Work() {
       if (!container) return;
       const bounds = container.getBoundingClientRect();
       const rowBounds = rowEl.getBoundingClientRect();
-      const cardW = Math.min(390, Math.max(290, bounds.width * 0.36));
-      const cardH = 264;
+      const cardW =
+        cardRef.current?.offsetWidth ??
+        Math.min(348, Math.max(276, bounds.width * 0.32));
+      const cardH =
+        cardRef.current?.offsetHeight ??
+        Math.round((cardW - 12) * (9 / 16) + 38);
 
-      // Keep the preview floating cleanly on the right/cursor side without covering the left title.
-      const rawX = Math.max(bounds.width * 0.46, clientX - bounds.left + 28);
-      const clampedX = Math.max(16, Math.min(bounds.width - cardW - 12, rawX));
-      const rawY = clientY - bounds.top - cardH * 0.52;
+      // Flip horizontally before crossing the right-side action buttons so controls stay clear.
+      const localX = clientX - bounds.left;
+      const rawX =
+        localX > bounds.width * 0.56
+          ? localX - cardW - 24
+          : Math.max(bounds.width * 0.48, localX + 26);
+      const clampedX = Math.max(12, Math.min(bounds.width - cardW - 12, rawX));
+      const rawY = clientY - bounds.top - cardH * 0.45;
       const clampedY = Math.max(
-        -16,
-        Math.min(bounds.height - cardH + 16, rawY),
+        -10,
+        Math.min(bounds.height - cardH + 10, rawY),
       );
 
       const relX = (clientX - rowBounds.left) / Math.max(1, rowBounds.width);
@@ -398,8 +412,13 @@ export function Work() {
   const handleRowEnter = useCallback(
     (index: number, e: PointerEvent<HTMLElement>) => {
       if (!hoverCapable || e.pointerType !== "mouse") return;
-      const wasClosed = activeIndex === null;
+      const overControl = Boolean(
+        (e.target as Element | null)?.closest("[data-actions], a, button"),
+      );
+      const wasClosed = activeIndex === null || suppressCard;
+      if (activeIndex !== index) sound.hover(index);
       setActiveIndex(index);
+      setSuppressCard(overControl);
       const item = selectedWork[index];
       const rowBounds = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(
@@ -412,15 +431,22 @@ export function Work() {
       setShotIndex(
         item.shots.length > 1 ? Math.floor(ratio * item.shots.length) : 0,
       );
-      positionCard(e.clientX, e.clientY, e.currentTarget, wasClosed);
+      if (!overControl) {
+        positionCard(e.clientX, e.clientY, e.currentTarget, wasClosed);
+      }
     },
-    [activeIndex, hoverCapable, positionCard],
+    [activeIndex, hoverCapable, positionCard, suppressCard],
   );
 
   const handleRowMove = useCallback(
     (index: number, e: PointerEvent<HTMLElement>) => {
       if (!hoverCapable || e.pointerType !== "mouse") return;
+      const overControl = Boolean(
+        (e.target as Element | null)?.closest("[data-actions], a, button"),
+      );
+      const reappearing = suppressCard && !overControl;
       if (activeIndex !== index) setActiveIndex(index);
+      if (suppressCard !== overControl) setSuppressCard(overControl);
       const item = selectedWork[index];
       const rowBounds = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(
@@ -434,9 +460,11 @@ export function Work() {
         const nextShot = Math.floor(ratio * item.shots.length);
         setShotIndex((prev) => (prev === nextShot ? prev : nextShot));
       }
-      positionCard(e.clientX, e.clientY, e.currentTarget, false);
+      if (!overControl) {
+        positionCard(e.clientX, e.clientY, e.currentTarget, reappearing);
+      }
     },
-    [activeIndex, hoverCapable, positionCard],
+    [activeIndex, hoverCapable, positionCard, suppressCard],
   );
 
   const handleRowFocus = useCallback(
@@ -446,6 +474,7 @@ export function Work() {
       const bounds = listRef.current?.getBoundingClientRect();
       const rowBounds = e.currentTarget.getBoundingClientRect();
       if (!bounds) return;
+      setSuppressCard(false);
       setActiveIndex(index);
       setShotIndex(0);
       positionCard(
@@ -460,15 +489,28 @@ export function Work() {
 
   const handleListLeave = useCallback(() => {
     setActiveIndex(null);
+    setSuppressCard(false);
   }, []);
 
   const handleListBlur = useCallback((e: FocusEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
       setActiveIndex(null);
+      setSuppressCard(false);
     }
   }, []);
 
-  const activeItem = activeIndex !== null ? selectedWork[activeIndex] : null;
+  const activeItem =
+    activeIndex !== null && !suppressCard ? selectedWork[activeIndex] : null;
+
+  useEffect(() => {
+    const item = activeIndex !== null ? selectedWork[activeIndex] : null;
+    if (!item) {
+      setFaviconOverride(null);
+      return;
+    }
+    setFaviconOverride(`project:${item.id}` as FaviconState);
+    return () => setFaviconOverride(null);
+  }, [activeIndex]);
 
   return (
     <LazyMotion features={domAnimation}>
@@ -542,7 +584,7 @@ export function Work() {
                         rel="noreferrer"
                         aria-label={item.title + " on GitHub"}
                       >
-                        <IconBrandGithub size={15} aria-hidden />
+                        <IconBrandGithubFilled size={15} aria-hidden />
                         GitHub
                       </a>
                     </div>
@@ -598,16 +640,16 @@ export function Work() {
                       initial={
                         reduced
                           ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.97, filter: "blur(6px)" }
+                          : { opacity: 0, scale: 0.98, filter: "blur(3px)" }
                       }
                       animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                       exit={
                         reduced
                           ? { opacity: 0 }
-                          : { opacity: 0, scale: 1.02, filter: "blur(6px)" }
+                          : { opacity: 0, scale: 0.99, filter: "blur(2px)" }
                       }
                       transition={{
-                        duration: reduced ? 0.01 : 0.2,
+                        duration: reduced ? 0.01 : 0.25,
                         ease: SMOOTH_OUT,
                       }}
                     >

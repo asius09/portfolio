@@ -55,6 +55,9 @@ export function fishing(
         Math.max(0, reach ** 2 + (0.83 * size) ** 2 - (tipY - grip) ** 2),
       ) -
       size * 0.14 * dip;
+    const anglerOpacity = parseFloat(
+      angler.style.opacity || getComputedStyle(angler).opacity || "1",
+    );
     ctx.save();
     // Extend the pier to the frame edge when the left bank is cropped out.
     const start = Math.max(0, w * 0.122 - Math.max(0, 3 * h - w) * 0.758);
@@ -67,6 +70,11 @@ export function fishing(
     ctx.fillStyle = "#0005";
     for (let x = seat + size * 0.72 - 10; x > start; x -= 10)
       ctx.fillRect(x, base, 0.8, 5);
+    if (anglerOpacity <= 0.02) {
+      ctx.restore();
+      return;
+    }
+    ctx.globalAlpha = anglerOpacity;
     ctx.fillStyle = "#0004";
     ctx.beginPath();
     ctx.ellipse(seat, base + 1, size * 0.41, 2.8, 0, 0, 7);
@@ -82,7 +90,7 @@ export function fishing(
       tipY,
     );
     ctx.stroke();
-    ctx.globalAlpha = 0.53;
+    ctx.globalAlpha = 0.53 * anglerOpacity;
     ctx.lineWidth = 0.8;
     ctx.beginPath();
     ctx.moveTo(tipX, tipY);
@@ -93,7 +101,7 @@ export function fishing(
       floatY,
     );
     ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = anglerOpacity;
     ctx.fillStyle = "#c84c38";
     ctx.beginPath();
     ctx.ellipse(floatX, floatY, 2.6, 4, 0, 0, 7);

@@ -6,6 +6,7 @@ import {
   IconSearch,
 } from "@tabler/icons-react";
 import { searchPreview } from "@/lib/searchPreview";
+import { sound } from "../../lib/sound";
 import s from "./Brain.module.css";
 
 const examples = [
@@ -152,7 +153,10 @@ export function Brain() {
               {results.length > 1 && !example && (
                 <button
                   type="button"
-                  onClick={() => setIndex((index + 1) % results.length)}
+                  onClick={() => {
+                    sound.click();
+                    setIndex((index + 1) % results.length);
+                  }}
                 >
                   Next · {index + 1}/{results.length}
                 </button>
@@ -168,12 +172,15 @@ export function Brain() {
         )}
       </div>
       <div className={s.examples} role="group" aria-label="Sample questions">
-        {examples.map(({ question, topic }) => (
+        {examples.map(({ question, topic }, i) => (
           <button
             key={question}
             type="button"
             aria-pressed={question === query}
-            onClick={() => search(question)}
+            onClick={() => {
+              sound.tab(i);
+              search(question);
+            }}
           >
             <IconArrowUpRight size={16} aria-hidden />
             {topic}

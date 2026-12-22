@@ -3,6 +3,7 @@ import { bindCharacter } from "./character";
 import { animate } from "motion";
 import { measureHero, type HeroGeometry, type Point } from "./heroGeometry";
 import { clamp, smooth } from "./wireframe";
+import { sound } from "./sound";
 
 // A cross section of paper wraps around a cylinder and continues along
 // the tangent. Coordinates are distance from the gripped corner and height.
@@ -257,6 +258,7 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
   }
   function release() {
     const start = amount;
+    if (start > 0.04) sound.paperSnap();
     clock = animate(0, 1, {
       duration: 0.68,
       ease: [0.3, 0, 0.18, 1],
@@ -324,7 +326,10 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
   button.addEventListener(
     "click",
     (e) => {
-      if (!dragged || e.detail === 0) show();
+      if (!dragged || e.detail === 0) {
+        sound.paperSnap();
+        show();
+      }
       dragged = false;
     },
     { signal },

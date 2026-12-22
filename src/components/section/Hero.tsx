@@ -49,7 +49,12 @@ export function Hero() {
                 <path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3" />
               </svg>
             </a>
-            <a className="cta cta-secondary" href={`mailto:${profile.email}`}>
+            <a
+              className="cta cta-secondary"
+              href={`mailto:${profile.email}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Email{" "}
               <svg
                 aria-hidden

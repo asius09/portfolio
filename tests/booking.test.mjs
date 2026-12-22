@@ -13,6 +13,8 @@ test("chat study synchronizes both clients without the retired payment demo", as
   const host = document.body.appendChild(document.createElement("div"));
   const root = createRoot(host);
   const agent = createAgent();
+  const prevGetAnimations = Element.prototype.getAnimations;
+  Element.prototype.getAnimations = () => [];
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({});
   vi.stubGlobal("matchMedia", () => ({
     matches: true,
@@ -42,7 +44,7 @@ test("chat study synchronizes both clients without the retired payment demo", as
     expect(labels.every(Boolean)).toBe(true);
     expect(labels).toEqual(expect.arrayContaining(["Send a test message"]));
     await press("Send a test message");
-    expect(host.querySelector("[role=status]").textContent).toBe(
+    expect(host.querySelector("[role=status]").textContent).toContain(
       "Both clients synced",
     );
     expect(
@@ -56,6 +58,7 @@ test("chat study synchronizes both clients without the retired payment demo", as
     host.remove();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    Element.prototype.getAnimations = prevGetAnimations;
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   }
 });

@@ -125,10 +125,18 @@ export function bindCharacter(
     attributes: true,
     attributeFilter: ["data-theme"],
   });
+  function emitHandoff(screenX: number, screenY: number) {
+    window.dispatchEvent(
+      new CustomEvent("luffy-handoff", {
+        detail: { x: screenX, y: screenY },
+      }),
+    );
+  }
   function stop() {
     clock?.stop();
     clock = undefined;
     delete root.dataset.traversing;
+    delete root.dataset.characterActive;
     stage.remove();
   }
   function mount(w: number, h: number) {
@@ -452,6 +460,7 @@ export function bindCharacter(
       asleep = false;
       if (!images || disposed || reduced.matches) return;
       mount(w, h);
+      root.dataset.characterActive = "true";
       entryX = w + window.innerWidth * 0.11 + 48;
       const { seat, size } = stance(w);
       const solve = createPull(w, h, seat, size);
@@ -477,7 +486,11 @@ export function bindCharacter(
           render(t, w, h, grip);
         },
         onComplete: () => {
+          const rect = root.getBoundingClientRect();
           clock = undefined;
+          delete root.dataset.characterActive;
+          stage.remove();
+          emitHandoff(rect.left + seat, rect.top + h);
         },
       });
     },
@@ -486,7 +499,18 @@ export function bindCharacter(
       asleep = false;
     },
     interrupt() {
-      if (!asleep) stop();
+      if (!asleep) {
+        const hadStage = stage.isConnected;
+        const rect = root.getBoundingClientRect();
+        const { seat } = stance(root.clientWidth || rect.width || 360);
+        stop();
+        if (hadStage) {
+          emitHandoff(
+            rect.left + seat,
+            rect.top + (root.clientHeight || rect.height),
+          );
+        }
+      }
     },
     sleep,
     resize() {

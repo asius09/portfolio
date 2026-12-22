@@ -1,4 +1,4 @@
-import { clamp, smooth, ruler } from "./wireframe";
+import { clamp, smooth, ruler, textLines } from "./wireframe";
 import { measureHero, type Point } from "./heroGeometry";
 
 type Task = readonly [
@@ -139,6 +139,8 @@ export function construct(
 ) {
   const geo = measureHero(root);
   const { get, w, h, box, title, copy, work, corner } = geo;
+  const kicker = geo.regions[4];
+  const origin = root.getBoundingClientRect();
   const header = document.querySelector<HTMLElement>(".mast")!;
   const projects = document.getElementById("project-section");
   const handoff =
@@ -158,6 +160,7 @@ export function construct(
   const stage = get(".swarm");
   const selection = get(".selection-frame"),
     ring = get(".snap-ring"),
+    scanEdge = get(".scan-edge"),
     inspect = get(".inspection"),
     line = get(".next-rule");
   const marks = get(".type-guides");
@@ -181,16 +184,38 @@ export function construct(
   const field = mark(0, 0, w, "probe-field");
   field.style.height = h + "px";
   const controls = Array.from(work.node.querySelectorAll("a"), box);
+  const kickerSpans = Array.from(
+    kicker.node.querySelectorAll(":scope > span"),
+    box,
+  );
+  const foldSize = w < 700 ? 30 : 42;
+  const cornerFold = {
+    x: w - foldSize,
+    y: 0,
+    w: foldSize,
+    h: foldSize,
+  };
   const guides = geo.regions.map((region) => {
+    if (region === corner) {
+      const el = mark(cornerFold.x, cornerFold.y, cornerFold.w, "wire-corner");
+      el.style.height = cornerFold.h + "px";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${foldSize} ${foldSize}`);
+      svg.innerHTML = `<path d="M0 0 H${foldSize} V${foldSize} Z" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2.5"/><path d="M0 0 L${foldSize} ${foldSize}" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>`;
+      el.append(svg);
+      return [{ el, offset: cornerFold.x - region.x, width: cornerFold.w }];
+    }
     const cells =
       region === work
         ? controls
-        : region.lines.map((l) => ({
-            x: l.x,
-            y: l.y - l.height * 0.81,
-            w: l.width,
-            h: l.height * 0.62,
-          }));
+        : region === kicker && kickerSpans.length
+          ? kickerSpans
+          : region.lines.map((l) => ({
+              x: l.x,
+              y: l.y - l.height * 0.81,
+              w: l.width,
+              h: l.height * 0.62,
+            }));
     return cells.map((cell) => {
       const el = mark(
         cell.x,
@@ -203,18 +228,55 @@ export function construct(
     });
   });
   const registration = targets.map((r) => {
-    const el = mark(r.x, r.y, r.w, "wire-pill");
-    el.style.height = r.h + "px";
+    const isBrand = r.node.classList.contains("brand");
+    const pillNode = !isBrand ? r.node.querySelector("span") : null;
+    const rect = pillNode ? box(pillNode) : r;
+    const brandLine = isBrand ? textLines(r.node)[0] : null;
+    const cell = brandLine
+      ? {
+          x: brandLine.left - origin.left,
+          y: brandLine.bottom - origin.top - brandLine.height * 0.81,
+          w: brandLine.right - brandLine.left,
+          h: brandLine.height * 0.64,
+        }
+      : rect;
+    const el = mark(
+      cell.x,
+      cell.y,
+      cell.w,
+      isBrand ? "wire-text" : "wire-pill",
+    );
+    el.style.height = cell.h + "px";
     return el;
   });
+  const navSpan =
+    targets.length >= 2
+      ? (() => {
+          const left = targets[0],
+            right = targets[targets.length - 1];
+          const x = left.x + left.w + 12;
+          const spanW = right.x - 12 - x;
+          if (spanW < 40) return null;
+          const y = left.y + left.h / 2 - 4;
+          const bar = document.createElement("div");
+          bar.className = "nav-registration";
+          Object.assign(bar.style, {
+            left: x + "px",
+            top: y + "px",
+            width: spanW + "px",
+          });
+          marks.append(bar);
+          return bar;
+        })()
+      : null;
   const rulerLabel = ruler(stage, title.x, title.y);
   Object.assign(selection.style, {
     left: title.x + "px",
     top: title.y + "px",
-    width: title.w + "px",
-    height: title.h + "px",
+    width: "0px",
+    height: "0px",
   });
-  Object.assign(line.style, { top: seam + "px", width: w * 0.72 + "px" });
+  Object.assign(line.style, { top: seam + "px", width: w + "px" });
   const cursors = Object.fromEntries(
     Array.from(stage.querySelectorAll<HTMLElement>(".agent"), (node) => [
       node.dataset.owner!,
@@ -235,6 +297,11 @@ export function construct(
         ...box(node),
       }))
     : [];
+  const capWires = caps.map((cap) => {
+    const el = mark(cap.x, cap.y, cap.w, "wire-key");
+    el.style.height = cap.h + "px";
+    return el;
+  });
   const saved = [
     ...targets.map((r) => r.node),
     ...(keyboard ? [keyboard] : []),
@@ -334,8 +401,19 @@ export function construct(
       c.style.scale = String(drawn);
       alpha(c, drawn * (i === 0 || i === 1 ? 1 : 1 - release));
     });
-    alpha(ring, Math.sin(Math.PI * at(0.39, 0.28)));
-    scale(ring, 0.55 + ease(0.39, 0.28));
+    const ringOpen = at(0.39, 0.28);
+    const ringClose = at(1.28, 0.28);
+    if (ringClose > 0 && ringClose < 1) {
+      ring.style.left = w - 12 + "px";
+      ring.style.top = h - 12 + "px";
+      alpha(ring, Math.sin(Math.PI * ringClose));
+      scale(ring, 0.55 + smooth(ringClose));
+    } else {
+      ring.style.left = "-12px";
+      ring.style.top = "-12px";
+      alpha(ring, Math.sin(Math.PI * ringOpen));
+      scale(ring, 0.55 + smooth(ringOpen));
+    }
     if (board && keyboard && caps.length === 2) {
       const centers = caps.map(
         ({ x, y, w, h }): Point => [x + w / 2, y + h / 2],
@@ -343,7 +421,10 @@ export function construct(
       cursor("keys", centers[0], centers[1], 1.78, 0.52);
       alpha(keyboard, ease(1.56, 0.25));
       caps.forEach(({ node }, i) => {
+        const drawn = ease(1.48 + i * 0.14, 0.26);
         const p = ease(1.78 + i * 0.52, 0.48);
+        alpha(capWires[i], 0.56 * drawn * (1 - p));
+        capWires[i].style.clipPath = `inset(0 ${(1 - drawn) * 100}% 0 0)`;
         alpha(node, p);
         node.style.transform = "translateZ(" + (12 + 14 * (1 - p)) + "px)";
         node.style.filter = p === 1 ? "none" : "blur(" + (1 - p) * 2 + "px)";
@@ -357,7 +438,8 @@ export function construct(
       1.03,
       0.52,
     );
-    scale(selection, drag, drag);
+    selection.style.width = title.w * drag + "px";
+    selection.style.height = title.h * drag + "px";
     alpha(selection, ease(1.03, 0.11) * (1 - ease(3.36, 0.3)));
     selection.style.color = "var(--signal)";
     rulerLabel.update(
@@ -381,29 +463,56 @@ export function construct(
         2.16,
         1.25,
       );
-    cursor(
-      "copy",
-      [copy.x, copy.y],
-      [copy.x + copy.w, copy.y + copy.h],
-      1.43,
-      0.66,
-    );
-    cursor(
-      "controls",
-      [work.x, work.y + work.h],
-      [corner.x + corner.w, corner.y],
-      3.36,
-      0.72,
-    );
+    if (t < 2.52)
+      cursor(
+        "copy",
+        [copy.x, copy.y],
+        [copy.x + copy.w, copy.y + copy.h * 0.45],
+        1.43,
+        0.72,
+      );
+    else
+      cursor(
+        "copy",
+        [copy.x, copy.y + copy.h],
+        [copy.x + copy.w, copy.y + copy.h],
+        2.52,
+        0.86,
+      );
+    if (t < 3.74)
+      cursor(
+        "controls",
+        [work.x, work.y + work.h / 2],
+        [work.x + work.w, work.y + work.h / 2],
+        3.26,
+        0.48,
+      );
+    else
+      cursor(
+        "controls",
+        [work.x + work.w, work.y + work.h / 2],
+        [
+          cornerFold.x + cornerFold.w * 0.65,
+          cornerFold.y + cornerFold.h * 0.35,
+        ],
+        3.74,
+        0.38,
+      );
     alpha(field, ease(0.44, 0.82) * (1 - ease(1.78, 1.48)));
     field.style.clipPath = `inset(0 ${100 - ease(0.44, 1.37) * 100}% 0 0)`;
     const timings = [
       [1.74, 2.13, 1.28],
       [1.46, 2.52, 0.92],
-      [3.25, 3.72, 0.64],
-      [3.74, 3.97, 0.21],
-      [3.01, 3.32, 0.51],
+      [3.25, 3.58, 0.54],
+      [3.62, 3.86, 0.28],
+      [3.1, 3.42, 0.46],
     ];
+    const titleProgress = ease(timings[0][1], timings[0][2]);
+    const scanOpacity = ease(2.14, 0.14) * (1 - ease(3.26, 0.15));
+    const scanX = title.x + title.w * titleProgress;
+    scanEdge.style.transform = `translate3d(${scanX}px, ${title.y}px, 0)`;
+    scanEdge.style.height = title.h + "px";
+    alpha(scanEdge, scanOpacity);
     geo.regions.forEach((region, i) => {
       const [draw, insert, duration] = timings[i];
       const progress = ease(insert, duration);
@@ -425,14 +534,16 @@ export function construct(
       region.node.style.filter =
         progress === 1 ? "none" : "blur(" + (1 - progress) * 2 + "px)";
     });
-    // Give every visible control its own pass, even across uneven gaps.
-    const step = 1.74 / Math.max(1, targets.length);
+    // Give every visible control its own pass, then descend to sweep the kicker.
+    const navDuration = 1.32;
+    const step = navDuration / Math.max(1, targets.length);
     const index = Math.min(
       targets.length - 1,
       Math.max(0, Math.floor((t - 1.86) / step)),
     );
     const target = targets[index];
-    if (target) {
+    const lastTarget = targets[targets.length - 1];
+    if (t < 3.18 && target) {
       const previous = targets[index - 1];
       cursor(
         "navigation",
@@ -443,6 +554,22 @@ export function construct(
         [target.x + target.w, target.y + target.h / 2],
         1.86 + index * step,
         step,
+      );
+    } else if (t < 3.42 && lastTarget) {
+      cursor(
+        "navigation",
+        [lastTarget.x + lastTarget.w, lastTarget.y + lastTarget.h / 2],
+        [kicker.x, kicker.y + kicker.h / 2],
+        3.18,
+        0.24,
+      );
+    } else {
+      cursor(
+        "navigation",
+        [kicker.x, kicker.y + kicker.h / 2],
+        [kicker.x + kicker.w, kicker.y + kicker.h / 2],
+        3.42,
+        0.46,
       );
     }
     registration.forEach((el, i) => {
@@ -455,10 +582,12 @@ export function construct(
         progress === 1 ? "none" : wipe((width + 24) * progress - 12, 12, false);
       alpha(node, progress);
     });
-    root.parentElement!.style.setProperty(
-      "--seam-in",
-      String(ease(4.91, 0.68)),
-    );
+    if (navSpan) {
+      scale(navSpan, ease(1.86, navDuration));
+      alpha(navSpan, 0.65 * ease(1.86, 0.2) * (1 - ease(3.18, 0.42)));
+    }
+    const seamSweep = ease(4.88, 0.72);
+    root.parentElement!.style.setProperty("--seam-in", String(seamSweep));
     cursor(
       "check",
       [last.x, last.y],
@@ -469,9 +598,9 @@ export function construct(
 
     scale(inspect, ease(4.25, 0.47));
     alpha(inspect, Math.sin(Math.PI * at(4.25, 0.56)));
-    cursor("next", [0, seam], [w * 0.72, seam], 4.91, 0.34);
-    scale(line, ease(4.91, 0.34));
-    alpha(line, 1 - ease(5.68, 0.32));
+    cursor("next", [0, seam], [w, seam], 4.88, 0.72);
+    scale(line, seamSweep);
+    alpha(line, 1 - ease(5.58, 0.38));
   }
   let frame = 0;
   function restore() {

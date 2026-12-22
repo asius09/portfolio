@@ -143,6 +143,7 @@ export function sectionSwarm(stage: HTMLElement) {
     overlay.dataset.axis = direction;
     const outline = document.createElement("div");
     outline.className = "selection-frame";
+    Object.assign(outline.style, { width: "0px", height: "0px" });
     outline.append(
       ...Array.from({ length: 4 }, () => document.createElement("i")),
     );
@@ -178,7 +179,8 @@ export function sectionSwarm(stage: HTMLElement) {
         scan.style.transform = down
           ? `translateY(${rect.height * progress}px)`
           : `translateX(${rect.width * progress}px)`;
-        outline.style.transform = `scale(${width},${height})`;
+        outline.style.width = `${rect.width * width}px`;
+        outline.style.height = `${rect.height * height}px`;
         outline.style.opacity = String(
           clamp(Math.min(x * 12, (0.81 - t) * 5)) * 0.65,
         );
