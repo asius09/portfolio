@@ -1,3 +1,4 @@
+import "@/lib/transitions/motion.css";
 import { ContributionLandscape } from "@/components/github-contributions/ContributionLandscape";
 import { Booking } from "@/components/section/Booking";
 import { AppHeader } from "@/components/section/AppHeader";
@@ -6,7 +7,10 @@ import { Work } from "@/components/section/Work";
 import { Workbench } from "@/components/section/Workbench";
 import { CareerRecord } from "@/components/section/Record";
 import { Footer } from "@/components/section/Footer";
+import { LuffyWalker } from "@/components/section/LuffyWalker";
 import "./portfolio.css";
+// Refresh the elapsed time for ongoing roles.
+export const revalidate = 86400;
 export default function Home() {
   return (
     <div id="top">
@@ -16,22 +20,22 @@ export default function Home() {
       <AppHeader />
       <main id="main">
         <Hero />
+        <Work />
+        <Booking />
+        <CareerRecord />
+        <Workbench />
         <section
           className="band chapter"
           id="github-contributions-section"
           aria-labelledby="activity-heading"
         >
-          <div className="index">GitHub</div>
           <div className="body">
             <ContributionLandscape />
           </div>
         </section>
-        <CareerRecord />
-        <Workbench />
-        <Work />
-        <Booking />
       </main>
       <Footer />
+      <LuffyWalker />
     </div>
   );
 }

@@ -61,7 +61,7 @@ export const experience: ExperienceCompany[] = [
       {
         icon: IoCodeSlashOutline,
         summary:
-          "Shipped mobile apps, built live chat and prevented double bookings during payment retries.",
+          "Shipped iOS and Android apps, built live chat and prevented double bookings on payment retries.",
         role: "Full-Stack Developer",
         employmentType: "Full-time",
         start: "2025-09-15",
@@ -111,7 +111,7 @@ export const experience: ExperienceCompany[] = [
       {
         icon: IoCodeSlashOutline,
         summary:
-          "Built dashboards for vendors and operations teams and synced Shopify inventory.",
+          "Built role-based dashboards for vendors and operations teams and automated Shopify inventory sync.",
         role: "Full-Stack Developer",
         employmentType: "Freelance",
         start: "2026-04-01",

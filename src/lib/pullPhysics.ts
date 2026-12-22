@@ -57,9 +57,10 @@ export function createPull(w: number, h: number, seat: number, size: number) {
       const t = 1.48 + ++tick * dt;
       const { left, up } = jump(t, w, h);
       const dx = w - seat + left - 13 * size,
-        dy = up + 54 * size;
+        dy = h - up - 54 * size;
       const preload = Math.min(1, (t - 1.48) / (takeoff - 1.48));
-      const slack = (1 - preload * preload) * (w - seat) + size * 32;
+      const slack =
+        (1 - preload * preload) * ((w - seat) * nx + h * ny) + size * 32;
       const extension = dx * nx + dy * ny - travel - slack;
       const tension = t < release ? Math.max(0, extension) * 220 : 0;
       const stiffness = t < release ? 62 : 120;

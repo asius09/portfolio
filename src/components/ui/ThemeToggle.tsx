@@ -72,15 +72,6 @@ export function ThemeToggle() {
     transition.ready
       .then(() => {
         if (pending.current !== transition) return;
-        const rail = document.querySelector(".mast");
-        rail?.animate(
-          [
-            { borderBottomColor: "var(--line)" },
-            { borderBottomColor: "var(--wave)", offset: 0.32 },
-            { borderBottomColor: "var(--line)" },
-          ],
-          { duration: 610 },
-        );
         document.documentElement.animate(frames, {
           duration: 740,
           easing: "cubic-bezier(.37,0,.19,1)",

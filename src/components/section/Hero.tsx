@@ -1,8 +1,12 @@
+import { IconMapPin } from "@tabler/icons-react";
+import { HeroShortcut } from "./HeroShortcut";
+import { profile } from "@/data/profile";
 import { Sequence } from "./Sequence";
 
 export function Hero() {
   return (
     <section className="band intro" aria-labelledby="hero-heading">
+      <HeroShortcut />
       <div className="blueprint">
         <div className="guides" aria-hidden>
           <div className="h-rule" />
@@ -15,30 +19,68 @@ export function Hero() {
           <i />
         </div>
         <div className="pitch" id="personal-details">
-          <h1 id="hero-heading">
-            <span>Building</span>{" "}
-            <span className="second-line">
-              useful <span>things.</span>
+          <div className="hero-kicker">
+            <span>
+              <IconMapPin size={15} aria-hidden />
+              {profile.location}
             </span>
+            <span className="hero-availability">{profile.availability}</span>
+          </div>
+          <h1 id="hero-heading">
+            <span className="hero-name">I’m {profile.name}.</span>
+            <span className="second-line hero-role">{profile.role}</span>
           </h1>
-          <p>
-            I’m Bobby, a full-stack AI engineer. I build and ship web and mobile
-            products.
+          <p className="lede">
+            I build and ship web, mobile, and AI products — from real-time chat
+            at <strong>BabySteps</strong> to search and workflow tools.
           </p>
+          <div className="hero-actions">
+            <a className="cta cta-primary" href={profile.resume} download>
+              Resume PDF{" "}
+              <svg
+                aria-hidden
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              >
+                <path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3" />
+              </svg>
+            </a>
+            <a className="cta cta-secondary" href={`mailto:${profile.email}`}>
+              Email{" "}
+              <svg
+                aria-hidden
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <rect x="2" y="4" width="16" height="12" rx="2" />
+                <path d="m3 5 7 6 7-6" />
+              </svg>
+            </a>
+          </div>
         </div>
-        <a className="view-work" href="#project-section">
-          Explore my work <span aria-hidden>↓</span>
-        </a>
         <noscript>
           <style>{".intro .peel-control { display: none }"}</style>
         </noscript>
         <button
           type="button"
           className="peel-control"
-          aria-label="Peel back the page to reveal construction guides"
+          aria-label="Pull corner to reveal construction guides"
         >
-          Pull corner
+          <span className="sr-only">Pull corner</span>
         </button>
+        <div className="registration-dots" aria-hidden="true">
+          {Array.from({ length: 4 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
         <Sequence />
       </div>
     </section>

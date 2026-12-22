@@ -114,6 +114,17 @@ export function bindCharacter(
     .catch(() => {
       /* Missing artwork leaves manual peel intact. */
     });
+  const daylight = new Image();
+  daylight.src = "/luffy/day.webp";
+  const refreshPose = () => {
+    if (asleep && !disposed) sleep(true);
+  };
+  daylight.onload = refreshPose;
+  const themeObserver = new MutationObserver(refreshPose);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
   function stop() {
     clock?.stop();
     clock = undefined;
@@ -133,6 +144,13 @@ export function bindCharacter(
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     root.append(stage);
   }
+  function clearFrame() {
+    // Clear backing pixels even when browser zoom makes the scale less than one.
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, stage.width, stage.height);
+    ctx.restore();
+  }
   function sprite(
     frame: BodyFrame | HandFrame,
     origin: Point,
@@ -142,7 +160,12 @@ export function bindCharacter(
     sx: number,
     sy: number,
   ) {
-    const image = images!.get(frame.src)!;
+    const image =
+      frame.src === "/luffy/sleep.webp" &&
+      daylight.naturalWidth &&
+      document.documentElement.dataset.theme !== "dark"
+        ? daylight
+        : images!.get(frame.src)!;
     const width =
         (frame.height * sx * image.naturalWidth) / image.naturalHeight,
       height = frame.height * sy;
@@ -157,7 +180,7 @@ export function bindCharacter(
     const pose = nap === undefined ? poseAt(t) : "sleeping";
     const frame = frameAt(rig, pose, nap ?? t);
     if (stage.dataset.pose !== pose) stage.dataset.pose = pose;
-    ctx.clearRect(0, 0, stage.width, stage.height);
+    clearFrame();
     const compact = w < 520;
     const { seat, size } = stance(w);
     const step = (start: number, duration: number) =>
@@ -181,7 +204,9 @@ export function bindCharacter(
     const base = start + (seat - start) * launch;
     const x =
       base + 22 * tension - 15 * flight - left + (compact ? 12 : 22) * slip;
-    const y = h - (compact ? 74 : 115) * flight - up - 10 * bounce;
+    // Enter at the upper grip and settle onto the existing lower-right seat.
+    const entryHeight = Math.min(h, 108 * size);
+    const y = entryHeight + (h - entryHeight) * launch - up - 10 * bounce;
     const tilt =
       flight * (-38 + 55 * launch) -
       12 * lift +
@@ -261,7 +286,7 @@ export function bindCharacter(
     const contact: Point = [
       (start + (tip[0] - start) * reach) * (1 - snap) +
         (shoulder[0] + size * 5) * snap,
-      (h - 52 + (tip[1] - h + 52) * reach) * (1 - snap) +
+      (entryHeight / 2 + (tip[1] - entryHeight / 2) * reach) * (1 - snap) +
         (shoulder[1] + size * (14 - 38 * arc(snap))) * snap,
     ];
     const bend =
@@ -338,7 +363,8 @@ export function bindCharacter(
     const y = rail.top - box.top;
     const from = Math.max(
       stance(box.width).seat,
-      root.querySelector(".view-work")!.getBoundingClientRect().right -
+      root.querySelector(".hero-actions a:last-child")!.getBoundingClientRect()
+        .right -
         box.left +
         24,
     );
@@ -385,7 +411,7 @@ export function bindCharacter(
                   ? poses.launching[0]
                   : poses.idle[0];
         stage.dataset.pose = state;
-        ctx.clearRect(0, 0, stage.width, stage.height);
+        clearFrame();
         const shoulder = sprite(
           frame,
           origin,
@@ -430,7 +456,7 @@ export function bindCharacter(
       const { seat, size } = stance(w);
       const solve = createPull(w, h, seat, size);
       let released = false;
-      let grip: Point = [w, h];
+      let grip: Point = [w, 0];
       clock = animate(0, 4.75, {
         delay: 0.94,
         duration: 4.75,
@@ -447,7 +473,7 @@ export function bindCharacter(
           }
           // Release the physical point in world space. The page can now
           // recoil independently without dragging the character through it.
-          if (p === 0) grip = tip ?? [w, h];
+          if (p === 0) grip = tip ?? [w, 0];
           render(t, w, h, grip);
         },
         onComplete: () => {
@@ -468,6 +494,8 @@ export function bindCharacter(
       else stop();
     },
     dispose() {
+      themeObserver.disconnect();
+      daylight.onload = null;
       stop();
       disposed = true;
     },

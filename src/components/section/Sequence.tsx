@@ -2,7 +2,6 @@
 import { useEffect, useRef } from "react";
 import { followScroll } from "../../lib/choreography";
 import { construct, tasks } from "../../lib/opening";
-import { sectionSwarm } from "../../lib/sectionSwarm";
 import { attachPeel } from "../../lib/peel";
 import "./opening.css";
 
@@ -14,7 +13,6 @@ export function Sequence() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const peel = attachPeel(stage, reduced);
     let stop: (() => void) | undefined, cleanup: (() => void) | undefined;
-    let sections: ReturnType<typeof sectionSwarm> | undefined;
     const initial = document.documentElement.dataset;
     function release() {
       delete initial.opening;
@@ -25,18 +23,18 @@ export function Sequence() {
       release();
       stop?.();
       stop = undefined;
-      sections?.start();
     }
-    function play() {
+    function play(automatic = false) {
       peel?.reset();
-      release();
       stop?.();
-      if (!stage || reduced.matches || document.hidden) return;
       try {
-        stop = construct(stage, () => sections?.start(), peel?.show);
+        if (!stage || reduced.matches || document.hidden) return;
+        stop = construct(stage, peel?.show, automatic);
       } catch (error) {
-        sections?.start();
         console.error("Opening skipped", error);
+      } finally {
+        // The first frame owns every mask before the pre-paint guard drops.
+        release();
       }
     }
     function replay() {
@@ -44,11 +42,8 @@ export function Sequence() {
     }
     function configure() {
       cleanup?.();
-      sections?.dispose();
-      sections = undefined;
       if (stage && !reduced.matches) {
         cleanup = followScroll();
-        sections = sectionSwarm(stage);
       }
     }
     function change() {
@@ -56,19 +51,27 @@ export function Sequence() {
       configure();
     }
     configure();
-    const frame = requestAnimationFrame(() => {
+    let frame: number;
+    let disposed = false;
+    function begin() {
       if (
         initial.opening === "pending" &&
         window.scrollY < 2 &&
         (!location.hash || location.hash === "#top")
       )
-        play();
+        play(true);
       else {
         release();
-        sections?.start();
       }
       initial.navigation = "ready";
-    });
+    }
+    // Wait for the actual type metrics before sampling line bounds. The head
+    // guard releases content independently if the font takes too long.
+    if (initial.opening === "pending" && document.fonts?.status === "loading") {
+      void document.fonts.ready.then(() => {
+        if (!disposed) frame = requestAnimationFrame(begin);
+      });
+    } else frame = requestAnimationFrame(begin);
     let destination: HTMLElement | null = null;
     function highlight() {
       const mark = destination;
@@ -91,7 +94,6 @@ export function Sequence() {
       if (!target) return;
       const region = target.closest<HTMLElement>(".band,footer");
       if (!region) return;
-      sections?.reveal(region);
       destination = region.querySelector<HTMLElement>(".index");
       const top = region.getBoundingClientRect().top;
       if (!("onscrollend" in document) || (top >= 0 && top < innerHeight / 3))
@@ -104,6 +106,7 @@ export function Sequence() {
       "pointerdown",
       "wheel",
       "keydown",
+      "focusin",
       "touchstart",
       "resize",
       "pagehide",
@@ -118,8 +121,8 @@ export function Sequence() {
       document.removeEventListener("scrollend", highlight);
       delete initial.navigation;
       peel?.dispose();
+      disposed = true;
       cancelAnimationFrame(frame);
-      sections?.dispose();
       stop?.();
       cleanup?.();
       events.forEach((event) => window.removeEventListener(event, settle));

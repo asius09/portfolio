@@ -1,49 +1,39 @@
-import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/data/contact";
+import { IconBrandWhatsapp, IconMail } from "@tabler/icons-react";
+import { CONTACT_MAILTO } from "@/data/contact";
 import { socials } from "@/data/social";
-import { CopyButton } from "../ui/CopyButton";
+import { Treeline } from "./Treeline";
+import styles from "./Footer.module.css";
 
-export function Footer() {
+export function Footer({ quote }: { quote?: string }) {
   return (
-    <footer id="footer-section">
-      <div className="close">
-        <h2 data-typeset>
-          Let’s build
-          <br />
-          something.
-        </h2>
-        <div className="invitation">
-          <div className="rule">
-            <i className="cross" />
-          </div>
-          <p>
-            Open to full-time work, remote or with relocation. Based in New
-            Delhi, India.
-          </p>
-          <div>
-            <a href={CONTACT_MAILTO}>Get in touch ↗</a>{" "}
-            <CopyButton
-              label="Copy email"
-              value={CONTACT_EMAIL}
-              className="size-9 md:opacity-100"
-            />
-          </div>
-        </div>
-      </div>
-      <div className="endline">
-        <a className="brand" href="#top">
-          asius.
+    <footer id="footer-section" className={styles.footer}>
+      <h2>Let’s work together.</h2>
+      <p>I’m open to full-time roles, remote or with relocation.</p>
+      <nav aria-label="Contact">
+        <a href={CONTACT_MAILTO}>
+          <IconMail size={18} />
+          Email Bobby
         </a>
-        <nav aria-label="Contact">
-          <a href="/bobby.pdf">Résumé</a>
-          {socials.map(({ title, href }) => (
-            <a key={href} href={href}>
-              {title === "Twitter" ? "X" : title}
-            </a>
-          ))}
-          <a href="https://wa.me/919315405304">WhatsApp</a>
-          <a href={CONTACT_MAILTO}>Email</a>
-        </nav>
-      </div>
+        {socials.map(({ Icon, href, ariaLabel }) => (
+          <a
+            key={href}
+            href={href}
+            aria-label={ariaLabel === "Twitter" ? "X" : ariaLabel}
+            title={ariaLabel === "Twitter" ? "X" : ariaLabel}
+          >
+            <Icon size={18} />
+          </a>
+        ))}
+        <a
+          href="https://wa.me/919315405304"
+          aria-label="WhatsApp"
+          title="WhatsApp"
+        >
+          <IconBrandWhatsapp size={19} />
+        </a>
+      </nav>
+      <Treeline />
+      {quote && <blockquote>{quote}</blockquote>}
     </footer>
   );
 }

@@ -18,11 +18,11 @@
     no-repeat;
 }
 [data-owner="edge"] {
-  --agent: #38658a;
+  --agent: #6a5849;
 }
 [data-owner="rail"],
 [data-owner="controls"] {
-  --agent: #7044a9;
+  --agent: #89465c;
 }
 .next-rule,
 .inspection,
@@ -81,7 +81,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  font: 500 11px/1.4 var(--mono);
+  font: 500 11px/1.4 var(--label-font);
   color: #545557;
   width: 17px;
   will-change: transform;
@@ -110,14 +110,14 @@
 }
 [data-owner="layout"],
 [data-owner="next"] {
-  --agent: #307958;
+  --agent: #805174;
 }
 [data-owner="type"] {
   --agent: #965825;
 }
 [data-owner="glass"],
 [data-owner="fill"] {
-  --agent: #7843bf;
+  --agent: #705363;
 }
 @media (max-width: 700px) {
   .agent {
@@ -128,13 +128,6 @@
   }
 }
 
-#top:has([data-playing]) .mast {
-  clip-path: inset(0 calc(100% - var(--nav-progress, 100%)) 0 0);
-}
-#top:has([data-playing]:not([data-playing="settled"]))
-  :is(main > :not(.intro), footer) {
-  opacity: 0;
-}
 .intro:has([data-playing]:not([data-playing="settled"])) {
   border-color: transparent;
 }
@@ -144,7 +137,7 @@
   visibility: hidden;
 }
 [data-playing] .agent[data-owner="navigation"] {
-  --agent: #307958;
+  --agent: #805174;
 }
 
 [data-playing] .agent {
@@ -191,7 +184,7 @@
   border-color: transparent;
 }
 [data-owner="copy"] {
-  --agent: #395f99;
+  --agent: #6e5968;
 }
 [data-build] [data-typeset] {
   clip-path: inset(0 0 var(--copy-cut, 100%) 0);
@@ -221,7 +214,7 @@
   position: absolute;
   opacity: 0;
   pointer-events: none;
-  font: 500 10px/1.25 var(--mono);
+  font: 500 10px/1.25 var(--label-font);
   letter-spacing: 0.025em;
   color: var(--muted);
   white-space: nowrap;
@@ -290,7 +283,7 @@
   position: absolute;
   height: 8px;
   border-inline: 1px solid currentColor;
-  color: #307958;
+  color: #805174;
   top: 0;
   transform-origin: left;
   background: linear-gradient(currentColor, currentColor) center/100% 1px
@@ -315,10 +308,10 @@
 }
 [data-peeling] .peel-control {
   cursor: grabbing;
-  opacity: 0;
+  opacity: calc(1 - var(--fold, 0));
 }
-[data-peeling] .guides i:last-child {
-  visibility: hidden;
+[data-peeling] .guides i:nth-of-type(2) {
+  opacity: calc(1 - var(--fold, 0));
 }
 
 .character-stage {
@@ -332,4 +325,20 @@
   .character-stage {
     display: none;
   }
+}
+
+.blueprint .type-guides :is(.wire-pill, .wire-text, .probe-field) {
+  background: radial-gradient(circle, currentColor 0.8px, transparent 1px) 0
+    0/4px 4px;
+  border: 1px dotted currentColor;
+  border-radius: 4px;
+}
+.blueprint .type-guides .probe-field {
+  background-size: 14px 14px;
+  color: color-mix(in srgb, var(--ink) 16%, transparent);
+  border: none;
+}
+.blueprint .type-guides .wire-pill {
+  border-radius: 999px;
+  background: transparent;
 }

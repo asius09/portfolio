@@ -8,7 +8,7 @@ vi.mock("../src/components/section/Booking.module.css", () => ({
   default: {},
 }));
 
-test("replayed payment notifications leave a single booking", async () => {
+test("chat study synchronizes both clients without the retired payment demo", async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.body.appendChild(document.createElement("div"));
   const root = createRoot(host);
@@ -37,22 +37,20 @@ test("replayed payment notifications leave a single booking", async () => {
       .snapshot()
       .filter((entry) => !entry.offPage && entry.component !== "more")
       .map((entry) => entry.label);
+    expect(host.querySelector("#babysteps a, #babysteps h3")).toBeNull();
+    expect(host.textContent).not.toContain("Chat simulation");
     expect(labels.every(Boolean)).toBe(true);
-    expect(labels).toEqual(expect.arrayContaining(["Send message"]));
-    await press("Send message");
+    expect(labels).toEqual(expect.arrayContaining(["Send a test message"]));
+    await press("Send a test message");
     expect(host.querySelector("[role=status]").textContent).toBe(
       "Both clients synced",
     );
     expect(
       host.querySelector("[popovertarget=engineering-details]"),
-    ).toBeTruthy();
-    const status = host.querySelector("output");
-    expect(status.textContent).toContain("1 delivery · 1 booking");
-    for (const count of [2, 3]) {
-      await press("Replay webhook");
-      expect(status.textContent).toContain(`${count} deliveries · 1 booking`);
-      expect(status.textContent).toContain("Duplicate ignored.");
-    }
+    ).toBeNull();
+    expect(labels).not.toContain("Replay webhook");
+    await press("Send a test message");
+    expect(host.querySelectorAll('[data-lit="true"]')).toHaveLength(3);
   } finally {
     await act(() => root.unmount());
     host.remove();

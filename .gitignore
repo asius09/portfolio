@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Installed locally from the skills lockfile. Keep third-party recipes out of Git.
+/.agents/skills/transitions-*/

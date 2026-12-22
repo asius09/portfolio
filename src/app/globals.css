@@ -13,7 +13,7 @@
 */
 
 :root {
-  --app-font: var(--font-asius);
+  --app-font: var(--font-outfit);
   --background: theme(colors.neutral.50);
   --background-hover: theme(colors.neutral.300);
   --foreground: theme(colors.neutral.900);
@@ -21,32 +21,13 @@
   --mute: theme(colors.neutral.200);
   --card: theme(colors.white);
   --card-foreground: theme(colors.zinc.400);
-  --accent: theme(colors.blue.800);
+  --accent: theme(colors.neutral.900);
   --accent-foreground: theme(colors.white);
   --gradient-from: theme(colors.neutral.100);
   --gradient-to: theme(colors.neutral.200);
   --gradient-foreground: theme(colors.neutral.900);
   --border: theme(colors.zinc.200);
   --border-hover: theme(colors.zinc.400);
-}
-
-:root[data-font="outfit"] {
-  --app-font: var(--font-outfit);
-}
-:root[data-font="zain"] {
-  --app-font: var(--font-asius);
-}
-:root[data-font="geist"] {
-  --app-font: var(--font-geist-sans);
-}
-:root[data-font="inter"] {
-  --app-font: var(--font-inter);
-}
-:root[data-font="schibsted"] {
-  --app-font: var(--font-schibsted);
-}
-:root[data-font="ibm"] {
-  --app-font: var(--font-ibm-plex-mono);
 }
 
 /* 
@@ -76,7 +57,7 @@
   --mute: #303030;
   --card: #1d1d1d;
   --card-foreground: theme(colors.white);
-  --accent: theme(colors.blue.400);
+  --accent: theme(colors.neutral.100);
   --accent-foreground: #1d1d1d;
   --gradient-from: #303030;
   --gradient-to: #1d1d1d;
@@ -103,9 +84,6 @@
   --color-border: var(--border);
   --color-border-hover: var(--border-hover);
   --color-button-outline-shadow: var(--button-outline-shadow);
-  --font-caveat: var(--font-caveat), "Caveat", cursive;
-  --font-outfit: var(--font-outfit), "Outfit", sans-serif;
-  --font-asius: var(--font-asius), "Zain", sans-serif;
   --font-sans:
     var(--app-font), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -165,11 +143,6 @@ button::selection {
   }
 }
 
-/* The head script arms this gate only for a fresh animated homepage document. */
-html[data-opening="pending"] #top {
-  opacity: 0;
-}
-html[data-opening] nextjs-portal,
 html:has(.blueprint[data-playing]) nextjs-portal {
   visibility: hidden;
 }

@@ -28,7 +28,7 @@ function Glyphs() {
       if (!ctx) return;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      ctx.font = "10px monospace";
+      ctx.font = "10px sans-serif";
       ctx.textAlign = "center";
       for (let x = 0; x < w; x += 8) {
         const u = x / w;
@@ -131,7 +131,7 @@ function Endpoint({ server }: { server: boolean }) {
   );
 }
 const states = [
-  "Hover or tap to send a message",
+  "Send a test message",
   "Message sent",
   "Routing message",
   "Syncing clients",
@@ -185,18 +185,16 @@ export function SocketStudy() {
   }
   return (
     <div ref={field} data-state={state} className={styles.field}>
-      <div
-        className={styles.surface}
+      <Button
+        className={styles.trigger}
         onPointerEnter={(e) => {
           if (e.pointerType === "mouse" && !reduced) send();
         }}
-      >
-        <Button
-          className={styles.trigger}
-          aria-label="Send message"
-          aria-describedby="chat-status"
-          onClick={send}
-        />
+        aria-label="Send a test message"
+        aria-describedby="chat-status"
+        onClick={send}
+      />
+      <div className={styles.surface}>
         <Glyphs />
         <svg
           className={styles.lines}

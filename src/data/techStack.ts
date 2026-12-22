@@ -2,6 +2,7 @@
 // Node.js, Express.js, MongoDB, Expo, React Native, YAML, AWS EC2, React, Next.js, TypeScript, TailwindCSS, Framer Motion, JavaScript, HTML, CSS, Supabase, Vercel, Three.js
 
 import { Antigravity } from "@/components/icons/antigravity";
+import { CursorIcon } from "@/components/icons/cursor";
 import { OpenCodeIcon } from "@/components/icons/opencode";
 import { T3CodeIcon } from "@/components/icons/t3code";
 import {
@@ -27,7 +28,25 @@ import {
   IconBrandAws,
 } from "@tabler/icons-react";
 
-import { SiExpo, SiExpress } from "react-icons/si";
+import {
+  SiExpo,
+  SiExpress,
+  SiC,
+  SiCplusplus,
+  SiPython,
+  SiDocker,
+  SiGit,
+  SiGithub,
+  SiNginx,
+  SiPostgresql,
+  SiHono,
+  SiPayloadcms,
+  SiShopify,
+  SiVitest,
+  SiNpm,
+  SiYaml,
+  SiZedindustries,
+} from "react-icons/si";
 
 export const stackItems = [
   {
@@ -169,27 +188,21 @@ export const stackGroups = [
         className: "text-foreground",
       },
       {
+        key: "cursor",
+        label: "Cursor",
+        icon: CursorIcon,
+        className: "text-foreground",
+      },
+      {
+        key: "zed",
+        label: "Zed",
+        icon: SiZedindustries,
+        className: "text-foreground",
+      },
+      {
         key: "Antigravity",
         label: "Antigravity",
         icon: Antigravity,
-        className: "text-foreground",
-      },
-      {
-        key: "nextjs",
-        label: "Next.js",
-        icon: IconBrandNextjs,
-        className: "text-foreground",
-      },
-      {
-        key: "supabase",
-        label: "Supabase",
-        icon: IconBrandSupabase,
-        className: "text-emerald-600 dark:text-emerald-400",
-      },
-      {
-        key: "vercel",
-        label: "Vercel",
-        icon: IconBrandVercel,
         className: "text-foreground",
       },
     ],
@@ -257,11 +270,86 @@ export const stackGroups = [
         icon: IconBrandCss3,
         className: "text-blue-600 dark:text-blue-400",
       },
+      {
+        key: "nextjs",
+        label: "Next.js",
+        icon: IconBrandNextjs,
+        className: "text-foreground",
+      },
     ],
   },
   {
     title: "Backend & Cloud",
     items: [
+      { key: "c", label: "C", icon: SiC, className: "text-foreground" },
+      {
+        key: "cpp",
+        label: "C++",
+        icon: SiCplusplus,
+        className: "text-foreground",
+      },
+      {
+        key: "python",
+        label: "Python",
+        icon: SiPython,
+        className: "text-foreground",
+      },
+      {
+        key: "docker",
+        label: "Docker",
+        icon: SiDocker,
+        className: "text-foreground",
+      },
+      { key: "git", label: "Git", icon: SiGit, className: "text-foreground" },
+      {
+        key: "github",
+        label: "GitHub",
+        icon: SiGithub,
+        className: "text-foreground",
+      },
+      {
+        key: "nginx",
+        label: "Nginx",
+        icon: SiNginx,
+        className: "text-foreground",
+      },
+      {
+        key: "postgres",
+        label: "PostgreSQL",
+        icon: SiPostgresql,
+        className: "text-foreground",
+      },
+      {
+        key: "hono",
+        label: "Hono",
+        icon: SiHono,
+        className: "text-foreground",
+      },
+      {
+        key: "payload",
+        label: "Payload CMS",
+        icon: SiPayloadcms,
+        className: "text-foreground",
+      },
+      {
+        key: "shopify",
+        label: "Shopify",
+        icon: SiShopify,
+        className: "text-foreground",
+      },
+      {
+        key: "vitest",
+        label: "Vitest",
+        icon: SiVitest,
+        className: "text-foreground",
+      },
+      { key: "npm", label: "npm", icon: SiNpm, className: "text-foreground" },
+      {
+        key: "yaml",
+        label: "YAML",
+        icon: SiYaml,
+        className: "text-foreground",
+      },
       {
         key: "nodejs",
         label: "Node.js",
@@ -285,6 +373,18 @@ export const stackGroups = [
         label: "AWS EC2",
         icon: IconBrandAws,
         className: "text-amber-600 dark:text-orange-400",
+      },
+      {
+        key: "supabase",
+        label: "Supabase",
+        icon: IconBrandSupabase,
+        className: "text-emerald-600 dark:text-emerald-400",
+      },
+      {
+        key: "vercel",
+        label: "Vercel",
+        icon: IconBrandVercel,
+        className: "text-foreground",
       },
     ],
   },

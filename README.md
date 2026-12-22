@@ -1,34 +1,35 @@
-# Getting Started
+# Bobby’s portfolio
 
-First, run the development server:
+A Next.js portfolio with three product case studies, an interactive GitHub calendar and a simulated chat delivery flow.
 
-```bash
+## Run locally
+
+Use Node.js 22 and npm.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. GitHub activity works without credentials. For authenticated GraphQL requests, set GITHUB_TOKEN in an untracked .env.local file and restart Next.js. The contributions endpoint falls back to public data and the browser can use a bundled snapshot.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Design decisions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The server renders Bobby’s introduction, contact links and project descriptions. The opening sequence is available from Site preferences. This keeps the first screen readable while motion code loads. The particle renderer starts near the viewport and has a static fallback.
 
-## Learn More
+Selected Work pairs a permission-aware search example for Company Brain with a five-screen walkthrough of Outta. The BabySteps case study illustrates messaging without exposing employer code.
 
-To learn more about Next.js, take a look at the following resources:
+## Verify changes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sh
+npm run lint
+npx tsc --noEmit
+npm run build
+npm run start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Check keyboard navigation and reduced motion. Switch projects, inspect a week with no contributions and replay the same payment notification twice. The booking count should stay at one.
 
-## Deploy on Vercel
+## Next improvements
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Measure interaction latency on physical phones and compare the live site with the local mobile Lighthouse report. Restore the Resume Zero demo link after verifying public access.

@@ -50,6 +50,7 @@ export function createRenderer(
   let colors: string[] = [],
     ink = "",
     accent = "",
+    accentSide = "",
     dark = false;
   function palette() {
     const css = getComputedStyle(node);
@@ -58,39 +59,76 @@ export function createRenderer(
     );
     ink = css.color;
     dark = document.documentElement.dataset.theme === "dark";
-    accent = dark ? "#ffb487" : "#e45d26";
+    accent = dark ? "#f5f5f7" : "#111113";
+    accentSide = dark ? "#8e8e98" : "#38383f";
   }
   palette();
   let hits: Hit[] = [];
   const centers: number[] = [];
   const elevations: number[] = [];
   function draw(camera: Camera, selected: number) {
-    const { terrain: p, weekly: q, angle } = camera;
+    const { terrain: p, weekly: q, angle, zoom } = camera;
     const context = ctx!;
     const { dx, slope, dy, pitch, x0, y0 } = projection(angle, p, weeks.length);
     const scale = node.width / width;
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.clearRect(0, 0, width, height);
-    context.font =
-      "14px " +
-      getComputedStyle(document.documentElement).getPropertyValue("--mono");
-    context.fillStyle = ink;
-    context.globalAlpha =
-      (1 - q) * Math.min(1, Math.max(0, 1 + dx / 5), Math.max(0, pitch / 8));
-    for (const row of [1, 3, 5])
-      context.fillText(weekday[row], x0 - 43 + row * dx, y0 + row * dy + 13);
-    context.globalAlpha = Math.min(1, Math.max(0, (Math.abs(pitch) - 8) / 6));
-    for (const cell of labels) {
-      const x = x0 + cell.col * pitch + dx * (dy >= 0 ? 6 : 0);
-      context.fillText(
-        MONTH_SHORT[Number(cell.date.slice(5, 7)) - 1],
-        x,
-        mix(y0 + Math.max(0, 7 * dy) + 24 + cell.col * slope, 257, q),
+    const selectedCell = cells[selected] ?? cells[0];
+    const z = Math.max(1, zoom);
+    if (z > 1) {
+      const fx =
+        x0 +
+        selectedCell.col * pitch +
+        selectedCell.row * dx +
+        (pitch * 0.9 + dx * 0.89) / 2;
+      const fy =
+        mix(
+          y0 + selectedCell.row * dy + selectedCell.col * slope,
+          232 - (weeks[selectedCell.col]?.commits ?? 0) * (185 / maxWeek) * 0.5,
+          q,
+        ) -
+        p *
+          (selectedCell.count
+            ? 4 + Math.sqrt(selectedCell.count / max) * 51
+            : 0.5);
+      const halfW = width / (2 * z);
+      const halfH = height / (2 * z);
+      const cx = Math.min(width - halfW, Math.max(halfW, fx));
+      const cy = Math.min(height - halfH, Math.max(halfH, fy));
+      context.setTransform(
+        scale * z,
+        0,
+        0,
+        scale * z,
+        scale * (width / 2 - cx * z),
+        scale * (height / 2 - cy * z),
       );
+    } else {
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    context.clearRect(-width, -height, width * 3, height * 3);
+    // At phone widths the axis labels shrink below a readable size.
+    if (node.clientWidth >= 600) {
+      context.font =
+        "14px " +
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--label-font",
+        );
+      context.fillStyle = ink;
+      context.globalAlpha =
+        (1 - q) * Math.min(1, Math.max(0, 1 + dx / 5), Math.max(0, pitch / 8));
+      for (const row of [1, 3, 5])
+        context.fillText(weekday[row], x0 - 43 + row * dx, y0 + row * dy + 13);
+      context.globalAlpha = Math.min(1, Math.max(0, (Math.abs(pitch) - 8) / 6));
+      for (const cell of labels) {
+        const x = x0 + cell.col * pitch + dx * (dy >= 0 ? 6 : 0);
+        context.fillText(
+          MONTH_SHORT[Number(cell.date.slice(5, 7)) - 1],
+          x,
+          mix(y0 + Math.max(0, 7 * dy) + 24 + cell.col * slope, 257, q),
+        );
+      }
     }
     context.globalAlpha = 1;
     hits = [];
-    const selectedCell = cells[selected] ?? cells[0];
     function block(cell: Cells[number], highlight: boolean) {
       const { row, col, count } = cell;
       const week = weeks[col];
@@ -111,12 +149,51 @@ export function createRenderer(
       elevations[cell.i] = y - z + b / 2;
       const active = highlight || (q === 1 && col === selectedCell.col);
       const top = active ? accent : colors[tone(intensity)];
+      function traceRoundedPoly(
+        target: Path2D,
+        points: number[],
+        radius: number,
+      ) {
+        const count = points.length / 2;
+        if (count < 3) return;
+        const corner = (i: number, j: number) => {
+          const ax = points[((i + count) % count) * 2];
+          const ay = points[((i + count) % count) * 2 + 1];
+          const bx = points[((j + count) % count) * 2];
+          const by = points[((j + count) % count) * 2 + 1];
+          const len = Math.hypot(bx - ax, by - ay);
+          const t = len > 0.001 ? Math.min(0.28, radius / len) : 0;
+          return [ax + (bx - ax) * t, ay + (by - ay) * t] as const;
+        };
+        const [sx, sy] = corner(0, 1);
+        target.moveTo(sx, sy);
+        for (let i = 1; i <= count; i++) {
+          const vx = points[(i % count) * 2];
+          const vy = points[(i % count) * 2 + 1];
+          const [ix, iy] = corner(i, i - 1);
+          const [ox, oy] = corner(i, i + 1);
+          target.lineTo(ix, iy);
+          target.quadraticCurveTo(vx, vy, ox, oy);
+        }
+        target.closePath();
+      }
       function face(fill: string, ...points: number[]) {
         const path = new Path2D();
-        path.moveTo(points[0], points[1]);
-        for (let j = 2; j < points.length; j += 2)
-          path.lineTo(points[j], points[j + 1]);
-        path.closePath();
+        if (p === 0 && q === 0) {
+          path.roundRect(
+            x,
+            y,
+            a,
+            b,
+            Math.max(1.5, Math.min(a, Math.abs(b)) * 0.28),
+          );
+        } else {
+          const radius = Math.min(
+            3.5,
+            Math.max(1.2, Math.min(Math.abs(a), Math.abs(b)) * 0.26),
+          );
+          traceRoundedPoly(path, points, radius);
+        }
         context.fillStyle = fill;
         context.fill(path);
         footprint.addPath(path);
@@ -125,8 +202,14 @@ export function createRenderer(
       if (z) {
         const side = dx < 0 ? a : 0,
           offset = dx < 0 ? slope : 0;
+        const level = tone(intensity);
+        const sideFill = active
+          ? accentSide
+          : dark
+            ? colors[Math.max(0, level - 1)]
+            : colors[Math.min(4, level + 1)];
         face(
-          active ? "#963e16" : colors[Math.min(4, tone(intensity) + 1)],
+          sideFill,
           x + side,
           y - z + offset,
           x + side + c,
@@ -149,7 +232,9 @@ export function createRenderer(
           frontX,
           frontY,
         );
-        context.fillStyle = dark ? "#0004" : "#091a1440";
+        context.fillStyle = dark
+          ? "rgba(0, 0, 0, 0.34)"
+          : "rgba(17, 17, 19, 0.22)";
         context.fill(footprint);
       }
       const cap = face(
@@ -191,7 +276,7 @@ export function createRenderer(
         if (cell.date !== week.days.find((d) => d.date)?.date) continue;
         const h = Math.max(3, (185 * week.commits) / maxWeek);
         const shape = new Path2D();
-        shape.rect(x, 232 - h, pitch - 2, h);
+        shape.roundRect(x, 232 - h, pitch - 2, h, [4, 4, 1.5, 1.5]);
         context.fillStyle =
           col === selectedCell.col
             ? accent

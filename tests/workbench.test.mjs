@@ -30,20 +30,17 @@ test.each([false, true])(
     try {
       await act(() =>
         root.render(
-          ["Interface", "Systems", "Intelligence"].map((title, index) =>
-            createElement(BenchControls, {
-              index,
+          createElement(BenchControls, {
+            disciplines: ["Interface", "Systems", "Search"].map((title) => ({
               title,
-              key: title,
-              purpose: title,
-              tools: "tools",
-            }),
-          ),
+            })),
+          }),
         ),
       );
       const buttons = host.querySelectorAll("button");
       expect(buttons).toHaveLength(3);
-      expect(host.querySelector("[aria-pressed]")).toBeNull();
+      expect(host.querySelector('[aria-pressed="true"]')).toBeNull();
+      expect(host.querySelector('[role="tabpanel"]')).toBeNull();
       visible.forEach((fn) => fn([{ intersectionRatio: 1 }]));
       await act(() => {
         vi.advanceTimersByTime(100);
@@ -54,6 +51,12 @@ test.each([false, true])(
         vi.advanceTimersByTime(2200);
       });
       await act(() => buttons[2].click());
+      expect(buttons[2].getAttribute("aria-pressed")).toBe("true");
+      expect(host.querySelector("[data-highlight]").dataset.highlight).toBe(
+        "2",
+      );
+      await act(() => buttons[2].click());
+      expect(host.querySelector("[data-highlight]")).toBeNull();
       expect([...buttons].map((b) => b.dataset.active)).toEqual([
         "false",
         "false",

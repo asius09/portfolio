@@ -1,13 +1,6 @@
+import Script from "next/script";
 import type { Metadata } from "next";
-import {
-  Zain,
-  Inter,
-  Schibsted_Grotesk,
-  Geist,
-  Geist_Mono,
-  Caveat,
-  Outfit,
-} from "next/font/google";
+import { Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { Analytics } from "@vercel/analytics/react";
@@ -17,47 +10,11 @@ export const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
   display: "swap",
-  preload: false,
-});
-
-export const zain = Zain({
-  variable: "--font-asius",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "700", "800", "900"],
-  display: "swap",
-  preload: false,
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const mono = Geist_Mono({ variable: "--geist-mono", subsets: ["latin"] });
-const geist = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Bobby - Full Stack Developer",
+    default: "Bobby - Full-Stack AI Engineer",
     template: "%s | Bobby",
   },
   description:
@@ -68,11 +25,11 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://asius.in",
     siteName: "Bobby",
-    title: "Bobby - Full Stack Developer",
+    title: "Bobby - Full-Stack AI Engineer",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bobby - Full Stack Developer",
+    title: "Bobby - Full-Stack AI Engineer",
     creator: "@_asius",
   },
   robots: {
@@ -103,14 +60,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-font="geist"
-      className={`${mono.variable} ${geist.variable} ${inter.variable} ${schibsted.variable} ${caveat.variable} ${zain.variable} ${outfit.variable} bg-background font-app text-foreground antialiased`}
+      className={`${outfit.variable} bg-background font-app text-foreground antialiased`}
       suppressHydrationWarning
     >
       <head>
         {/* Google tag (gtag.js) */}
-        <script
-          async
+        <Script
+          strategy="lazyOnload"
           src="https://www.googletagmanager.com/gtag/js?id=G-9V7SL5J51R"
         />
         <script
@@ -127,28 +83,20 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               (() => {
-                if (location.pathname !== '/' || (location.hash && location.hash !== '#top') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                if(location.pathname !== '/' || (location.hash && location.hash !== '#top') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                 const root = document.documentElement;
                 root.dataset.opening = 'pending';
-                const fallback = setTimeout(release, 8000);
-                const interrupts = ['scroll', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'pagehide'];
-                interrupts.forEach(type => window.addEventListener(type, release, {passive:true}));
-                function release() {
-                  clearTimeout(fallback);
-                  interrupts.forEach(type => window.removeEventListener(type, release));
+                const events = ['scroll','pointerdown','keydown','wheel','touchstart','pagehide'];
+                const deadline = setTimeout(release, 2400);
+                function release(){
                   delete root.dataset.opening;
-                  document.removeEventListener('opening-ready', release);
+                  clearTimeout(deadline);
+                  events.forEach(type => window.removeEventListener(type, release));
+                  document.removeEventListener('opening-ready',release);
                 }
-                document.addEventListener('opening-ready', release);
+                events.forEach(type => window.addEventListener(type,release,{passive:true}));
+                document.addEventListener('opening-ready',release);
               })();
-              try {
-                let font = localStorage.getItem('app-font');
-                if (!font) {
-                  font = 'geist';
-                  localStorage.setItem('app-font', font);
-                }
-                document.documentElement.setAttribute('data-font', font);
-              } catch (e) {}
             `,
           }}
         />
@@ -166,7 +114,7 @@ export default function RootLayout({
               "@type": "Person",
               name: "Bobby",
               url: "https://asius.in",
-              jobTitle: "Full Stack Developer",
+              jobTitle: "Full-Stack AI Engineer",
               email: CONTACT_EMAIL,
               address: {
                 "@type": "PostalAddress",

@@ -3,7 +3,12 @@
 export function textLines(element: Element) {
   const range = document.createRange();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const lines: { left: number; right: number; bottom: number }[] = [];
+  const lines: {
+    left: number;
+    right: number;
+    bottom: number;
+    height: number;
+  }[] = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!node.textContent?.trim()) continue;
     range.selectNodeContents(node);
@@ -16,7 +21,12 @@ export function textLines(element: Element) {
         line.left = Math.min(line.left, rect.left);
         line.right = Math.max(line.right, rect.right);
       } else
-        lines.push({ left: rect.left, right: rect.right, bottom: rect.bottom });
+        lines.push({
+          left: rect.left,
+          right: rect.right,
+          bottom: rect.bottom,
+          height: rect.height,
+        });
     }
   }
   return lines;

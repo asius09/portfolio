@@ -36,16 +36,17 @@ function renderer(geo: HeroGeometry, automatic: boolean) {
   const draft = sheet(w, h);
   const texture = sheet(reach + 3, span * 2);
   texture.translate(0, span);
-  texture.transform(-nx, -ny, ny, -nx, w * nx + h * ny, -w * ny + h * nx);
+  // Map upright page pixels into the top-right crease coordinate system.
+  texture.transform(-nx, ny, ny, nx, w * nx, -w * ny);
   texture.fillStyle = paper;
   texture.fillRect(0, 0, w, h);
-  draft.fillStyle = dark ? "#20262b" : "#e9eef1";
+  draft.fillStyle = dark ? "#101210" : "#f0f2ef";
   draft.fillRect(0, 0, w, h);
   draft.lineWidth = 0.8;
-  draft.strokeStyle = dark ? "#97c7ef" : "#386685";
+  draft.strokeStyle = dark ? "#a5c4af" : "#506759";
   for (let x = 0; x < w; x += 16)
     for (let y = 0; y < h; y += 16) {
-      draft.fillStyle = dark ? "#b5dcff55" : "#37688955";
+      draft.fillStyle = dark ? "#bcddc755" : "#45624e55";
       draft.fillRect(x, y, 1, 1);
     }
   for (const r of regions) {
@@ -111,6 +112,7 @@ function renderer(geo: HeroGeometry, automatic: boolean) {
   root.append(layer);
   function draw(amount: number, ripple = 0): Point | undefined {
     ctx.clearRect(0, 0, w, h);
+    layer.style.opacity = String(smooth(clamp(amount / 0.065)));
     if (amount < 0.002) return;
     const length = reach * amount;
     const radius = length * 0.155;
@@ -132,7 +134,8 @@ function renderer(geo: HeroGeometry, automatic: boolean) {
       };
     }
     ctx.save();
-    ctx.translate(w, h);
+    ctx.translate(w, 0);
+    ctx.scale(1, -1);
     ctx.rotate(angle + Math.PI);
     ctx.save();
     ctx.beginPath();
@@ -142,7 +145,8 @@ function renderer(geo: HeroGeometry, automatic: boolean) {
     ctx.closePath();
     ctx.clip();
     ctx.rotate(-angle - Math.PI);
-    ctx.translate(-w, -h);
+    ctx.scale(1, -1);
+    ctx.translate(-w, 0);
     ctx.drawImage(draft.canvas, 0, 0, w, h);
     ctx.restore();
     const count = Math.max(24, Math.ceil(length / 2.5));
@@ -201,7 +205,7 @@ function renderer(geo: HeroGeometry, automatic: boolean) {
     }
     ctx.restore();
     const grip = strips[count].x;
-    return [w - nx * grip, h - ny * grip];
+    return [w - nx * grip, ny * grip];
   }
   return { draw, remove: () => layer.remove() };
 }
@@ -227,13 +231,13 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
     mesh = undefined;
     origin = undefined;
     amount = 0;
+    root.style.removeProperty("--fold");
     delete root.dataset.peeling;
   }
   function prepare(geo: HeroGeometry, automatic = false) {
     reset();
     try {
       mesh = renderer(geo, automatic);
-      root.dataset.peeling = "true";
       deadline = window.setTimeout(reset, 5000);
     } catch {
       reset();
@@ -242,7 +246,10 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
   function paint(n: number, ripple = 0) {
     amount = n;
     try {
-      if (mesh && n > 0) root.dataset.peeling = "true";
+      if (mesh) {
+        root.dataset.peeling = "true";
+        root.style.setProperty("--fold", String(smooth(clamp(n / 0.13))));
+      }
       return mesh?.draw(n, ripple);
     } catch {
       reset();
@@ -251,14 +258,10 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
   function release() {
     const start = amount;
     clock = animate(0, 1, {
-      duration: 0.86,
-      ease: "linear",
+      duration: 0.68,
+      ease: [0.3, 0, 0.18, 1],
       onUpdate(t) {
-        const wave = Math.cos(t * 10);
-        paint(
-          start * Math.exp(-3.8 * t) * wave * wave * (1 - t * t),
-          Math.sin(t * 12) * (1 - t),
-        );
+        paint(start * (1 - t), Math.sin(t * Math.PI) * 0.12);
       },
       onComplete: reset,
     });
@@ -281,7 +284,6 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
       duration: 1.35,
       ease: "linear",
       onUpdate(t) {
-        if (t > 0) root.dataset.peeling = "true";
         paint(smooth(clamp(t / 0.64)));
       },
       onComplete: release,
@@ -304,7 +306,7 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
     "pointermove",
     (e) => {
       if (!origin || !button.hasPointerCapture(e.pointerId)) return;
-      const distance = origin[0] - e.clientX + origin[1] - e.clientY;
+      const distance = origin[0] - e.clientX + e.clientY - origin[1];
       if (distance > 5) dragged = true;
       if (dragged) paint(clamp(distance / extent));
     },
@@ -338,14 +340,11 @@ export function attachPeel(root: HTMLElement, reduced: MediaQueryList) {
   window.addEventListener("preview-journey", () => character?.preview(), {
     signal,
   });
-  let previousY = scrollY;
   window.addEventListener(
     "scroll",
     () => {
       reset();
-      if (scrollY > 12 && scrollY > previousY) character?.sleep();
-      else character?.interrupt();
-      previousY = scrollY;
+      character?.interrupt();
     },
     { passive: true, signal },
   );

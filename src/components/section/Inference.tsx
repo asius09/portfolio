@@ -5,7 +5,23 @@ import styles from "./Workbench.module.css";
 
 export function Inference() {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => mountField(ref.current!), []);
+  useEffect(() => {
+    const canvas = ref.current!;
+    let dispose: ReturnType<typeof mountField>;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        dispose = mountField(canvas);
+      },
+      { rootMargin: "240px" },
+    );
+    observer.observe(canvas);
+    return () => {
+      observer.disconnect();
+      dispose?.();
+    };
+  }, []);
   return (
     <span className={styles.sculpture} aria-hidden="true">
       <svg viewBox="0 0 360 300" fill="none" stroke="currentColor">

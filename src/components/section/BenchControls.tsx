@@ -3,18 +3,46 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import styles from "./Workbench.module.css";
 
+type DisciplineItem = { title: string; art: ReactNode };
 export function BenchControls({
+  disciplines,
+}: {
+  disciplines: DisciplineItem[];
+}) {
+  const [selected, select] = useState<number | null>(null);
+  return (
+    <div
+      className={styles.bench}
+      role="group"
+      aria-label="Highlight related tools"
+      data-highlight={selected}
+    >
+      {disciplines.map(({ title, art }, index) => (
+        <Discipline
+          key={title}
+          index={index}
+          title={title}
+          selected={index === selected}
+          choose={() => select(index === selected ? null : index)}
+        >
+          {art}
+        </Discipline>
+      ))}
+    </div>
+  );
+}
+function Discipline({
   title,
-  purpose,
-  tools,
   children,
   index,
+  selected,
+  choose,
 }: {
   title: string;
-  purpose: string;
-  tools: ReactNode;
   children: ReactNode;
   index: number;
+  selected: boolean;
+  choose: () => void;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const [intro, setIntro] = useState(false);
@@ -25,18 +53,21 @@ export function BenchControls({
     if (reduced || !window.IntersectionObserver) return;
     const node = button.current!;
     let start: number, end: number;
+    let played = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.intersectionRatio < 0.45) return;
-        observer.disconnect();
+        node.dataset.visible = String(entry.isIntersecting);
+        if (played || entry.intersectionRatio < 0.45) return;
+        played = true;
         start = window.setTimeout(() => setIntro(true), index * 500);
         end = window.setTimeout(() => setIntro(false), index * 500 + 1050);
       },
-      { threshold: 0.45 },
+      { threshold: [0, 0.45] },
     );
     observer.observe(node);
     return () => {
       observer.disconnect();
+      delete node.dataset.visible;
       clearTimeout(start);
       clearTimeout(end);
     };
@@ -47,11 +78,11 @@ export function BenchControls({
     return () => clearTimeout(timer);
   }, [touch]);
   return (
-    <div className={styles.discipline}>
+    <div role="presentation" className={styles.discipline}>
       <button
         ref={button}
         type="button"
-        aria-label={`Animate ${title}`}
+        aria-pressed={selected}
         className={styles.figure}
         data-active={intro || touch || hovered}
         onPointerEnter={(event) => {
@@ -59,16 +90,14 @@ export function BenchControls({
           hover(event.pointerType !== "touch");
         }}
         onPointerLeave={() => hover(false)}
-        onClick={() => setTouch(true)}
+        onClick={() => {
+          setTouch(true);
+          choose();
+        }}
       >
         {children}
+        <span>{title}</span>
       </button>
-      <div className={styles.copy}>
-        <h3>{title}</h3>
-        <p>{purpose}</p>
-        {index === 2 && <small>AI development tools</small>}
-        {tools}
-      </div>
     </div>
   );
 }

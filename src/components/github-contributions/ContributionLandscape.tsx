@@ -1,8 +1,29 @@
 "use client";
 
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconRotate,
+  IconRotateClockwise,
+  IconMinus,
+  IconPlus,
+  IconChevronDown,
+  IconRestore,
+  IconMountain,
+  IconAdjustmentsHorizontal,
+} from "@tabler/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TextMorph } from "torph/react";
 import { animate } from "motion";
+import { motion, useReducedMotion } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@ui-sdk/react/popover";
+import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 import { useContributionData } from "./useContributionData";
 import { formatCount, formatDayLabel } from "./utils";
 import { THEMES } from "./constants";
@@ -39,6 +60,7 @@ function Surface({
   index,
   select,
   palette,
+  children,
 }: {
   cells: Cells;
   weeks: WeekData[];
@@ -46,6 +68,7 @@ function Surface({
   index: number;
   select: (i: number) => void;
   palette: string;
+  children: React.ReactNode;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -54,11 +77,6 @@ function Surface({
   const selected = useRef(index);
   const pinching = useRef(false);
   const motionClock = useRef<ReturnType<typeof animate> | null>(null);
-  function sizeCanvas(value: number) {
-    const node = canvas.current!;
-    node.style.width = value * 100 + "%";
-    node.parentElement!.style.overflow = value > 1 ? "auto" : "hidden";
-  }
   const drag = useRef<{
     x: number;
     angle: number;
@@ -77,33 +95,10 @@ function Surface({
   function draw() {
     renderer.current?.draw(camera.current, selected.current);
   }
-  function reveal(center = false) {
-    const viewport = box.current!,
-      x = renderer.current?.centers[selected.current];
-    if (x === undefined) return;
-    const py =
-      (renderer.current!.elevations[selected.current] / height) *
-      viewport.scrollHeight;
-    if (
-      center ||
-      py < viewport.scrollTop + 8 ||
-      py > viewport.scrollTop + viewport.clientHeight - 8
-    )
-      viewport.scrollTop = py - viewport.clientHeight / 2;
-    const px = (x / width) * viewport.scrollWidth;
-    if (
-      center ||
-      px < viewport.scrollLeft + 12 ||
-      px > viewport.scrollLeft + viewport.clientWidth - 12
-    )
-      viewport.scrollLeft = px - viewport.clientWidth / 2;
-  }
   useEffect(() => {
     const node = canvas.current!;
     renderer.current = createRenderer(node, cells, weeks);
     draw();
-    const resize = new ResizeObserver(() => reveal());
-    resize.observe(box.current!);
     const observer = new MutationObserver(() => {
       renderer.current?.palette();
       draw();
@@ -114,7 +109,6 @@ function Surface({
     });
     return () => {
       observer.disconnect();
-      resize.disconnect();
       renderer.current = undefined;
     };
   }, [cells, weeks]);
@@ -125,12 +119,10 @@ function Surface({
   useEffect(() => {
     selected.current = index;
     draw();
-    reveal();
   }, [index, cells]);
   useEffect(() => {
     if (!terrain) return;
-    const node = canvas.current!,
-      viewport = box.current!;
+    const node = canvas.current!;
     let anchor: ReturnType<typeof pinchAnchor> | undefined;
     function start(event: TouchEvent) {
       if (event.targetTouches.length !== 2) return;
@@ -157,14 +149,8 @@ function Surface({
       const [a, b] = event.targetTouches;
       const next = anchor(contactPair(a, b));
       camera.current.zoom = next.zoom;
-      sizeCanvas(next.zoom);
       setZoom(next.zoom);
-      const rect = node.getBoundingClientRect();
-      viewport.scrollBy({
-        left: rect.left + next.u * rect.width - next.x,
-        top: rect.top + next.v * rect.height - next.y,
-        behavior: "instant",
-      });
+      draw();
     }
     function end(event: TouchEvent) {
       if (!pinching.current) return;
@@ -199,13 +185,7 @@ function Surface({
       const current = camera.current;
       for (const key of Object.keys(end) as (keyof Camera)[])
         current[key] = start[key] + (end[key] - start[key]) * t;
-      if (start.zoom !== end.zoom) {
-        sizeCanvas(current.zoom);
-      }
       draw();
-      if (start.zoom !== end.zoom) {
-        reveal(true);
-      } else if (start.angle !== end.angle) reveal();
     }
     if (
       motion.matches ||
@@ -261,6 +241,14 @@ function Surface({
   }
   return (
     <>
+      <span hidden id="activity-keys">
+        {weekly
+          ? "Arrow keys change week."
+          : "Up and down change day, left and right change week." +
+            (terrain
+              ? " Use brackets to rotate, plus and minus to zoom, zero to reset."
+              : "")}
+      </span>
       <div className={styles.scroll} ref={box}>
         <canvas
           ref={canvas}
@@ -276,7 +264,7 @@ function Surface({
           aria-valuemax={weekly ? weeks.length : cells.length}
           aria-valuenow={1 + (weekly ? cell.col : index)}
           aria-valuetext={text}
-          aria-describedby="daily-controls"
+          aria-describedby="activity-keys"
           onPointerDown={(e) => {
             if (
               !terrain ||
@@ -340,20 +328,20 @@ function Surface({
       </div>
       <div className={styles.row}>
         <div className={styles.inspect}>
-          <button
+          <Button
             type="button"
             aria-label={weekly ? "Previous week" : "Previous day"}
             disabled={weekly ? !cell.col : !index}
             onClick={() => (weekly ? moveWeek(-1) : select(index - 1))}
           >
-            ←
-          </button>
+            <IconArrowLeft aria-hidden />
+          </Button>
           <output>
             <TextMorph duration={190} respectReducedMotion>
               {text}
             </TextMorph>
           </output>
-          <button
+          <Button
             type="button"
             aria-label={weekly ? "Next week" : "Next day"}
             disabled={
@@ -363,99 +351,100 @@ function Surface({
             }
             onClick={() => (weekly ? moveWeek(1) : select(index + 1))}
           >
-            →
-          </button>
+            <IconArrowRight aria-hidden />
+          </Button>
         </div>
-        {terrain ? (
-          <div
-            className={styles.camera}
-            role="group"
-            aria-label="Terrain camera"
-          >
-            <button
-              type="button"
-              aria-label="Rotate left"
-              onClick={() => rotate((v) => v - 15)}
+        <div className={styles.options}>
+          <Popover>
+            <PopoverTrigger className={styles.optionsTrigger}>
+              <IconAdjustmentsHorizontal aria-hidden />
+              View options <IconChevronDown aria-hidden />
+            </PopoverTrigger>
+            <PopoverContent
+              side="bottom"
+              align="end"
+              sideOffset={6}
+              collisionPadding={12}
+              className={styles.tools}
             >
-              ↶
-            </button>
-            <button
-              type="button"
-              aria-label="Rotate right"
-              onClick={() => rotate((v) => v + 15)}
-            >
-              ↷
-            </button>
-            <button
-              type="button"
-              aria-label="Zoom out"
-              disabled={zoom === 1}
-              onClick={() => magnify(zoom - 0.25)}
-            >
-              −
-            </button>
-            <span>
-              <TextMorph duration={150}>
-                {Math.round(zoom * 100) + "%"}
-              </TextMorph>
-            </span>
-            <button
-              type="button"
-              aria-label="Zoom in"
-              disabled={zoom >= 2.5}
-              onClick={() => magnify(zoom + 0.25)}
-            >
-              +
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                rotate(initialCamera.angle);
-                magnify(1);
-                reveal(true);
-              }}
-            >
-              Reset
-            </button>
-          </div>
-        ) : weekly ? (
-          <p>
-            <TextMorph
-              duration={200}
-            >{`${week.activeDays} active days · Daily peak ${week.maxDayCount}`}</TextMorph>
-          </p>
-        ) : (
-          <p>
-            <TextMorph
-              duration={200}
-            >{`${week.commits} contributions this week`}</TextMorph>
-          </p>
-        )}
+              <PopoverTitle className="sr-only">View options</PopoverTitle>
+              <div className={styles.toolsTop}>
+                {terrain ? (
+                  <div
+                    className={styles.camera}
+                    role="group"
+                    aria-label="Terrain camera"
+                  >
+                    <Button
+                      type="button"
+                      aria-label="Rotate left"
+                      onClick={() => rotate((v) => v - 15)}
+                    >
+                      <IconRotate aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      aria-label="Rotate right"
+                      onClick={() => rotate((v) => v + 15)}
+                    >
+                      <IconRotateClockwise aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      aria-label="Zoom out"
+                      disabled={zoom === 1}
+                      onClick={() => magnify(zoom - 0.25)}
+                    >
+                      <IconMinus aria-hidden />
+                    </Button>
+                    <span className={styles.zoomValue}>
+                      <TextMorph duration={240} respectReducedMotion>
+                        {Math.round(zoom * 100) + "%"}
+                      </TextMorph>
+                    </span>
+                    <Button
+                      type="button"
+                      aria-label="Zoom in"
+                      disabled={zoom >= 2.5}
+                      onClick={() => magnify(zoom + 0.25)}
+                    >
+                      <IconPlus aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        rotate(initialCamera.angle);
+                        magnify(1);
+                      }}
+                    >
+                      <IconRestore aria-hidden /> Reset
+                    </Button>
+                  </div>
+                ) : weekly ? (
+                  <p>
+                    <TextMorph
+                      duration={200}
+                    >{`${week.activeDays} active days · Daily peak ${week.maxDayCount}`}</TextMorph>
+                  </p>
+                ) : (
+                  <p>
+                    <TextMorph
+                      duration={200}
+                    >{`${week.commits} contributions this week`}</TextMorph>
+                  </p>
+                )}
+              </div>
+              {children}
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
-      <p className={styles.hint} id="daily-controls">
-        {terrain && (
-          <>
-            <span className={styles.desktop}>
-              Drag to rotate · + / − to zoom ·{" "}
-            </span>
-            <span className={styles.touch}>
-              Pinch to zoom · Swipe to pan · ↶ ↷ to rotate
-            </span>
-          </>
-        )}
-        {weekly ? (
-          "Select a week or use the arrow keys."
-        ) : (
-          <span className={terrain ? styles.desktop : undefined}>
-            ↑ ↓ for days · ← → for weeks
-          </span>
-        )}
-      </p>
     </>
   );
 }
 
 export function ContributionLandscape() {
+  const reduced = useReducedMotion();
   const { contributions, totalCount, source, weeksData } = useContributionData(
     {},
   );
@@ -475,39 +464,34 @@ export function ContributionLandscape() {
   return (
     <div className={styles.landscape} data-palette={palette}>
       <header className={styles.editorial}>
-        <h2 id="activity-heading">Built over time.</h2>
-        <p className="lead">
-          A year of small fixes, experiments and features, one day at a time.
-        </p>
+        <h2 id="activity-heading">
+          <TextMorph duration={260} respectReducedMotion>
+            {formatCount(totalCount)}
+          </TextMorph>{" "}
+          contributions
+        </h2>
       </header>
-      <div className={styles.row}>
-        <div className={styles.stats}>
-          <strong>
-            <TextMorph duration={260}>{formatCount(totalCount)}</TextMorph>{" "}
-            contributions
-          </strong>{" "}
+      <div className={styles.metaBar}>
+        <div className={styles.statsLine}>
           <span>
-            across{" "}
-            <TextMorph duration={260}>
+            Across{" "}
+            <TextMorph duration={260} respectReducedMotion>
               {String(cells.filter((c) => c.count > 0).length)}
             </TextMorph>{" "}
-            active days
-          </span>
-          <p>
-            <a href="https://github.com/asius09">GitHub ↗</a> ·{" "}
+            active days ·{" "}
             {source === "snapshot"
               ? "Saved snapshot · "
               : source === "public"
                 ? "Public calendar · "
                 : ""}
             {formatDayLabel(cells[0].date)} –{" "}
-            {formatDayLabel(cells.at(-1)!.date)}
-          </p>
+            {formatDayLabel(cells.at(-1)!.date)} ·{" "}
+          </span>
+          <a href="https://github.com/asius09">GitHub ↗</a>
         </div>
         <div
           ref={tabs}
           className={styles.views}
-          style={{ "--active-tab": views.indexOf(view) } as React.CSSProperties}
           role="tablist"
           aria-label="Activity view"
         >
@@ -519,7 +503,7 @@ export function ContributionLandscape() {
               aria-controls="activity-panel"
               key={label}
               aria-selected={view === label}
-              onFocus={() => setView(label)}
+              tabIndex={view === label ? 0 : -1}
               onClick={() => setView(label)}
               onKeyDown={(e) => {
                 const keys: Record<string, number> = {
@@ -535,6 +519,14 @@ export function ContributionLandscape() {
                 tabs.current?.querySelectorAll("button")[next].focus();
               }}
             >
+              {view === label && (
+                <motion.span
+                  aria-hidden
+                  className={styles.activeView}
+                  layoutId={reduced ? undefined : "activity-view"}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                />
+              )}
               {label}
             </button>
           ))}
@@ -552,56 +544,60 @@ export function ContributionLandscape() {
           index={index}
           select={select}
           palette={palette}
-        />
-      </div>
-      <div className={styles.footer}>
-        <button
-          type="button"
-          onClick={() => {
-            select(peak.i);
-            if (view === "Weekly") setView("Calendar");
-          }}
         >
-          Peak day ↗
-        </button>
-        <details className={styles.palette}>
-          <summary
-            aria-label="Change contribution palette"
-            className={styles.key}
-          >
-            Less <i />
-            <i />
-            <i />
-            <i />
-            <i /> More{" "}
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
-              <path
-                d="M3 6l5 5 5-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </summary>
-          <div
-            role="radiogroup"
-            aria-label="Contribution palette"
-            className={styles.swatches}
-          >
-            {Object.values(THEMES).map((t) => (
-              <label key={t.name} title={t.label}>
-                <input
-                  type="radio"
-                  name="contribution-color"
-                  aria-label={t.label}
-                  checked={palette === t.name}
-                  onChange={() => setPalette(t.name)}
-                />
-                <span data-color={t.name} />
-              </label>
-            ))}
+          <div className={styles.footer}>
+            <Button
+              type="button"
+              onClick={() => {
+                select(peak.i);
+                if (view === "Weekly") setView("Calendar");
+              }}
+            >
+              <IconMountain aria-hidden /> Peak day
+            </Button>
+            <div className={styles.palette}>
+              <Popover>
+                <PopoverTrigger
+                  aria-label="Change color palette"
+                  className={`${styles.key} ${styles.paletteTrigger}`}
+                >
+                  Less <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i /> More <IconChevronDown aria-hidden />
+                </PopoverTrigger>
+                <PopoverContent
+                  side="top"
+                  align="end"
+                  sideOffset={8}
+                  collisionPadding={12}
+                  className={styles.swatches}
+                >
+                  <PopoverTitle className="sr-only">Color palette</PopoverTitle>
+                  <RadioGroup
+                    value={palette}
+                    onValueChange={(next) => next && setPalette(next)}
+                    aria-label="Accent colors"
+                    className={styles.radioGroup}
+                  >
+                    {Object.values(THEMES).map((t) => (
+                      <Radio
+                        key={t.name}
+                        value={t.name}
+                        aria-label={t.label}
+                        title={t.label}
+                        className={styles.swatch}
+                      >
+                        <span data-color={t.name} aria-hidden="true" />
+                      </Radio>
+                    ))}
+                  </RadioGroup>
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
-        </details>
+        </Surface>
       </div>
     </div>
   );
