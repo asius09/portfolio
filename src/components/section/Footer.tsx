@@ -1,4 +1,4 @@
-import { IconBrandWhatsappFilled, IconMailFilled } from "@tabler/icons-react";
+import { IconBrandWhatsappFilled, IconMail } from "@tabler/icons-react";
 import { CONTACT_MAILTO } from "@/data/contact";
 import { socials } from "@/data/social";
 import { Treeline } from "./Treeline";
@@ -11,7 +11,7 @@ export function Footer({ quote }: { quote?: string }) {
       <p>I’m open to full-time roles, remote or with relocation.</p>
       <nav aria-label="Contact">
         <a href={CONTACT_MAILTO} target="_blank" rel="noopener noreferrer">
-          <IconMailFilled size={18} />
+          <IconMail size={18} stroke={1.75} />
           Email Bobby
         </a>
         {socials.map(({ Icon, href, ariaLabel }) => (
