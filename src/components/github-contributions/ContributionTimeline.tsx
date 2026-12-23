@@ -45,8 +45,9 @@ export const ContributionTimeline: React.FC<ContributionTimelineProps> =
         () =>
           activeWeekNumber === null
             ? null
-            : (weeksData.find((w) => w.weekNumber === activeWeekNumber) ?? null),
-        [activeWeekNumber, weeksData]
+            : (weeksData.find((w) => w.weekNumber === activeWeekNumber) ??
+              null),
+        [activeWeekNumber, weeksData],
       );
 
       return (
@@ -70,7 +71,11 @@ export const ContributionTimeline: React.FC<ContributionTimelineProps> =
                 ? {
                     opacity: [0, 1, 1],
                     scaleY: [0.6, 1.22, 1],
-                    filter: ["brightness(1)", "brightness(1.5)", "brightness(1)"],
+                    filter: [
+                      "brightness(1)",
+                      "brightness(1.5)",
+                      "brightness(1)",
+                    ],
                     boxShadow:
                       week.commits === 0 || peakGlow === "none"
                         ? ["none", "none", "none"]
@@ -98,7 +103,7 @@ export const ContributionTimeline: React.FC<ContributionTimelineProps> =
                       e.currentTarget,
                       week.rangeShort,
                       week.commits,
-                      week.activeDays
+                      week.activeDays,
                     )
                   }
                   onFocus={(e) =>
@@ -106,14 +111,14 @@ export const ContributionTimeline: React.FC<ContributionTimelineProps> =
                       e.currentTarget,
                       week.rangeShort,
                       week.commits,
-                      week.activeDays
+                      week.activeDays,
                     )
                   }
-                  aria-label={`${week.rangeShort}: ${week.commits} commits`}
+                  aria-label={`${week.rangeShort}: ${week.commits} contributions`}
                   aria-pressed={isActive}
                   className={cn(
                     "group relative flex min-w-0 flex-1 cursor-pointer items-center justify-center focus-visible:outline-none",
-                    week.isFuture && "pointer-events-none opacity-20"
+                    week.isFuture && "pointer-events-none opacity-20",
                   )}
                 >
                   <span
@@ -145,7 +150,7 @@ export const ContributionTimeline: React.FC<ContributionTimelineProps> =
                         ? "scale-y-125 opacity-100 ring-1 ring-blue-400"
                         : dimmed
                           ? "opacity-35"
-                          : "opacity-100"
+                          : "opacity-100",
                     )}
                   />
                 </button>
@@ -165,7 +170,7 @@ export const ContributionTimeline: React.FC<ContributionTimelineProps> =
           </AnimatePresence>
         </div>
       );
-    }
+    },
   );
 
 ContributionTimeline.displayName = "ContributionTimeline";

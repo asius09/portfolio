@@ -199,7 +199,6 @@ export const MONTH_SHORT = [
   "Dec",
 ] as const;
 
-export const TOTAL_SLOTS = 52 * 7;
 
 export const MAX_STAGGER_DELAY = 0.52;
 

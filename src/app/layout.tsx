@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import {
-  Zain,
-  Inter,
-  Schibsted_Grotesk,
-  Geist,
-  Caveat,
-  Outfit,
-} from "next/font/google";
+import Script from "next/script";
+import type { Metadata, Viewport } from "next";
+import { Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { Analytics } from "@vercel/analytics/react";
@@ -15,62 +9,57 @@ import { CONTACT_EMAIL } from "@/data/contact";
 export const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  display: "swap",
-  preload: false,
-});
-
-export const zain = Zain({
-  variable: "--font-asius",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "700", "800", "900"],
-  display: "swap",
-  preload: true,
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
   display: "swap",
 });
 
-const geist = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
+const SITE_URL = "https://asius.in";
+const SITE_TITLE = "Bobby — Full-Stack AI Engineer";
+const SITE_DESCRIPTION =
+  "Full-stack AI engineer in New Delhi building web, mobile, and AI products — from real-time chat and payment systems at BabySteps to semantic search and workflow tools.";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: {
-    default: "Bobby - Full Stack Developer",
-    template: "%s | Bobby",
+    default: SITE_TITLE,
+    template: "%s · Bobby",
   },
-  metadataBase: new URL("https://asius.in"),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  applicationName: "asius.",
+  authors: [{ name: "Bobby", url: SITE_URL }],
+  creator: "Bobby",
+  publisher: "Bobby",
+  keywords: [
+    "Bobby",
+    "asius",
+    "Full-Stack AI Engineer",
+    "Next.js",
+    "TypeScript",
+    "React Native",
+    "AI Products",
+    "WebSockets",
+    "New Delhi",
+  ],
+  manifest: "/manifest.json",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://asius.in",
-    siteName: "Bobby",
-    title: "Bobby - Full Stack Developer",
+    url: SITE_URL,
+    siteName: "asius.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bobby - Full Stack Developer",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     creator: "@_asius",
   },
   robots: {
@@ -85,11 +74,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/favicon.svg",
+    icon: "/icon.svg",
+    shortcut: "/favicon.svg",
     apple: "/favicon.svg",
   },
   alternates: {
-    canonical: "https://asius.in",
+    canonical: SITE_URL,
   },
 };
 
@@ -101,13 +91,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-font="zain"
-      className={`${geist.variable} ${inter.variable} ${schibsted.variable} ${caveat.variable} ${zain.variable} ${outfit.variable} bg-background font-app text-foreground antialiased`}
+      className={`${outfit.variable} bg-background font-app text-foreground antialiased`}
       suppressHydrationWarning
     >
       <head>
         {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-9V7SL5J51R" />
+        <Script
+          strategy="lazyOnload"
+          src="https://www.googletagmanager.com/gtag/js?id=G-9V7SL5J51R"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -121,20 +113,27 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              try {
-                let font = localStorage.getItem('app-font');
-                if (!font) {
-                  font = 'zain';
-                  localStorage.setItem('app-font', font);
+              (() => {
+                if(location.pathname !== '/' || (location.hash && location.hash !== '#top') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const root = document.documentElement;
+                root.dataset.opening = 'pending';
+                const events = ['scroll','pointerdown','keydown','wheel','touchstart','pagehide'];
+                const deadline = setTimeout(release, 2400);
+                function release(){
+                  delete root.dataset.opening;
+                  clearTimeout(deadline);
+                  events.forEach(type => window.removeEventListener(type, release));
+                  document.removeEventListener('opening-ready',release);
                 }
-                document.documentElement.setAttribute('data-font', font);
-              } catch (e) {}
+                events.forEach(type => window.addEventListener(type,release,{passive:true}));
+                document.addEventListener('opening-ready',release);
+              })();
             `,
           }}
         />
       </head>
       <body className="font-sans">
-        <ThemeProvider defaultTheme="system" enableSystem>
+        <ThemeProvider defaultTheme="light" enableSystem>
           {children}
           <Analytics />
         </ThemeProvider>
@@ -145,9 +144,25 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Person",
               name: "Bobby",
-              url: "https://asius.in",
-              jobTitle: "Full Stack Developer",
+              alternateName: "asius",
+              url: SITE_URL,
+              jobTitle: "Full-Stack AI Engineer",
+              description: SITE_DESCRIPTION,
               email: CONTACT_EMAIL,
+              worksFor: {
+                "@type": "Organization",
+                name: "Babysteps",
+                url: "https://www.babysteps.world",
+              },
+              knowsAbout: [
+                "Full-Stack Engineering",
+                "AI Products",
+                "TypeScript",
+                "Next.js",
+                "React Native",
+                "PostgreSQL",
+                "WebSockets",
+              ],
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "New Delhi",
@@ -167,8 +182,10 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "Bobby",
-              url: "https://asius.in",
+              name: "asius.",
+              alternateName: "Bobby",
+              description: SITE_DESCRIPTION,
+              url: SITE_URL,
             }),
           }}
         />

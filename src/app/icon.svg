@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="glass-light" x1="2" y1="1" x2="29" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="55%" stop-color="#f4f4f6" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#e9e9ee" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="glass-dark" x1="2" y1="1" x2="29" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2a2a32" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#17171c" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#0d0d11" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="sheen-light" x1="4" y1="2" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sheen-dark" x1="4" y1="2" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .tile { fill: url(#glass-light); }
+    .sheen { fill: url(#sheen-light); }
+    .hat-fill { fill: rgba(17, 17, 19, 0.14); stroke: #111113; }
+    .hat-line { stroke: #111113; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: url(#glass-dark); }
+      .sheen { fill: url(#sheen-dark); }
+      .hat-fill { fill: rgba(245, 245, 247, 0.18); stroke: #f5f5f7; }
+      .hat-line { stroke: #f5f5f7; }
+    }
+  </style>
+  <rect class="tile" x="1" y="1" width="30" height="30" rx="9"/>
+  <path class="sheen" d="M10 1.35 H22 A8.6 8.6 0 0 1 30.65 10 V14 C23 11 11 11 1.35 15 V10 A8.6 8.6 0 0 1 10 1.35 Z"/>
+  <path class="hat-fill" d="M11 17.5 A5 5 0 0 1 21 17.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse class="hat-line" cx="16" cy="18.6" rx="9.2" ry="2.4" stroke-width="1.5"/>
+  <path class="hat-line" d="M11.2 17.1 H20.8" stroke-width="1.75" stroke-linecap="round"/>
+</svg>

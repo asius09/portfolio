@@ -1,120 +1,122 @@
 "use client";
-
-import React, { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { IconSun, IconMoon } from "@tabler/icons-react";
 import { useTheme } from "next-themes";
-import { Button } from "./Button";
-import { Tooltip, TooltipTrigger, TooltipContent } from "./Tooltip";
-import { cn } from "@/lib/utils";
+import { sound } from "../../lib/sound";
 
-export const ThemeToggle = () => {
+// Sample the leading edge at fixed heights so adjacent polygons interpolate continuously.
+function front(x: number, y: number) {
+  const w = innerWidth,
+    h = innerHeight;
+  const points = Array.from({ length: 57 }, (_, i) => (h * i) / 56);
+  return Array.from({ length: 23 }, (_, frame) => {
+    const t = frame / 22;
+    const edge = points.map((v) => {
+      const d = Math.abs(v - y) / h;
+      const lag = 0.35 * d + 0.12 * d * d;
+      const p = Math.max(0, Math.min(1, (t - lag) / 0.53));
+      const ripple =
+        Math.sin(Math.PI * p) *
+        (0.062 * Math.sin((v / h) * 8 - t * 6) +
+          0.03 * Math.sin((v / h) * 15 + t * 4));
+      const left = x - (x + 3) * p + w * ripple;
+      const right = x + (w - x + 3) * Math.min(1, p * 6);
+      return [left, right];
+    });
+    const coords = (side: number) =>
+      edge.map(
+        (pair, i) =>
+          `${((100 * pair[side]) / w).toFixed(3)}% ${((100 * points[i]) / h).toFixed(3)}%`,
+      );
+    return {
+      clipPath:
+        "polygon(" + [...coords(0), ...coords(1).reverse()].join(",") + ")",
+    };
+  });
+}
+export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-    audioRef.current = new Audio("/switch-on.mp3");
-    audioRef.current.volume = 0.4;
+  const [mounted, mount] = useState(false);
+  const revision = useRef(0);
+  const pending = useRef<ViewTransition | null>(null);
+  useEffect(() => {
+    mount(true);
+    const stop = () => pending.current?.skipTransition();
+    window.addEventListener("scroll", stop, { passive: true });
+    window.addEventListener("resize", stop);
+    return () => {
+      stop();
+      window.removeEventListener("scroll", stop);
+      window.removeEventListener("resize", stop);
+    };
   }, []);
-
-  const playThemeSound = () => {
-    try {
-      if (audioRef.current) {
-        audioRef.current.currentTime = 0;
-        audioRef.current.play().catch(() => {});
-      } else {
-        const audio = new Audio("/switch-on.mp3");
-        audio.volume = 0.4;
-        audio.play().catch(() => {});
-      }
-    } catch {
-      return;
-    }
-  };
-
-  const handleToggleTheme = (e: React.MouseEvent<HTMLElement>) => {
-    playThemeSound();
-    const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-
+  function switchTo(theme: string, button: HTMLButtonElement) {
+    const request = ++revision.current;
+    const interrupted = pending.current;
+    interrupted?.skipTransition();
+    pending.current = null;
     if (
       !document.startViewTransition ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      interrupted
     ) {
-      setTheme(nextTheme);
+      sound.theme(theme === "dark");
+      setTheme(theme);
       return;
     }
-
-    const target = e.currentTarget ?? buttonRef.current;
-    const rect = target.getBoundingClientRect();
-    const x = rect.width ? rect.left + rect.width / 2 : window.innerWidth - 40;
-    const y = rect.height ? rect.top + rect.height / 2 : 24;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-
+    if (theme === resolvedTheme) return;
+    sound.theme(theme === "dark");
+    const rect = button.getBoundingClientRect();
+    const frames = front(rect.x + rect.width / 2, rect.y + rect.height / 2);
     const transition = document.startViewTransition(() => {
-      flushSync(() => {
-        setTheme(nextTheme);
-      });
+      if (request === revision.current) flushSync(() => setTheme(theme));
     });
-
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 450,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
+    pending.current = transition;
+    transition.ready
+      .then(() => {
+        if (pending.current !== transition) return;
+        document.documentElement.animate(frames, {
+          duration: 740,
+          easing: "cubic-bezier(.37,0,.19,1)",
+          fill: "both",
           pseudoElement: "::view-transition-new(root)",
-        },
-      );
+        });
+      })
+      .catch(() => transition.skipTransition());
+    transition.finished.finally(() => {
+      if (pending.current === transition) pending.current = null;
     });
-  };
-
-  if (!mounted) return null;
-
+  }
+  const dark = mounted && resolvedTheme === "dark";
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          ref={buttonRef}
-          onClick={handleToggleTheme}
-          aria-label="Toggle theme"
-          className="group relative"
-          type="button"
-          variant="ghost"
-          size="icon-sm"
+    <button
+      className="dot"
+      type="button"
+      role="switch"
+      aria-label="Graphite theme"
+      aria-checked={dark}
+      title={dark ? "Switch to Paper" : "Switch to Graphite"}
+      onClick={(e) => switchTo(dark ? "light" : "dark", e.currentTarget)}
+    >
+      <span aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
         >
-          <IconMoon
-            className={cn(
-              "absolute size-4 text-indigo-600 transition-[transform,opacity,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 dark:text-indigo-400",
-              resolvedTheme === "light"
-                ? "rotate-0 opacity-100 blur-0"
-                : "rotate-45 opacity-0 blur-[3px]",
-            )}
-            aria-hidden={resolvedTheme !== "light"}
-          />
-          <IconSun
-            className={cn(
-              "absolute size-4 text-amber-600 transition-[transform,opacity,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 dark:text-amber-400",
-              resolvedTheme === "dark"
-                ? "rotate-0 opacity-100 blur-0"
-                : "-rotate-45 opacity-0 blur-[3px]",
-            )}
-            aria-hidden={resolvedTheme !== "dark"}
-          />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">Toggle theme</TooltipContent>
-    </Tooltip>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        >
+          <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z" />
+        </svg>
+      </span>
+    </button>
   );
-};
+}

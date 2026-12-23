@@ -1,0 +1,149 @@
+.copy {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.copy p:global(.lead) {
+  max-width: 29ch;
+}
+.study:global(.band) {
+  --wave: var(--signal);
+}
+.study > :global(.index) {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+}
+.field {
+  position: relative;
+  margin: clamp(24px, 3vw, 48px) calc(-1 * var(--edge)) 0;
+}
+.surface {
+  overflow: hidden;
+  height: clamp(215px, 25vw, 394px);
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.surface canvas,
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+:global([data-theme="dark"]) .surface canvas {
+  filter: invert(1);
+}
+.node {
+  position: relative;
+  text-align: center;
+  width: 26%;
+}
+.node svg {
+  width: clamp(58px, 7vw, 104px);
+  margin: auto;
+}
+.node span {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: var(--label) / 1.55 var(--label-font);
+  background: var(--paper);
+  padding-inline: 5px;
+}
+.node[data-lit="true"],
+.field[data-state="4"] .transport {
+  color: var(--wave);
+}
+.node[data-lit="true"] svg {
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, currentColor 35%, transparent)
+  );
+}
+.field[data-state="2"] .node[data-lit="true"] g:nth-child(3) {
+  transform: translateY(-7px);
+}
+.signal {
+  stroke: var(--wave);
+  stroke-dasharray: 0.09 0.91;
+  stroke-dashoffset: calc(0.09 - var(--travel, 0) * 1.09);
+  visibility: hidden;
+}
+.field[data-state="1"] .lines g:first-child .signal,
+.field[data-state="3"] .lines g:not(:first-child) .signal {
+  visibility: visible;
+  filter: drop-shadow(0 0 2px var(--wave));
+}
+.field[data-state="4"] .lines g:not(:first-child) .signal {
+  visibility: visible;
+  stroke-dasharray: none;
+  stroke-width: 1.5;
+}
+.transport {
+  text-align: center;
+  color: var(--ink);
+  font: 500 14px / 1.4 var(--label-font);
+  padding: 12px 0;
+}
+.field .trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+.field .trigger,
+.field .trigger:is(:hover, :active, :focus) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .node,
+  .node g {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      transform 0.28s var(--ease);
+  }
+}
+@media (max-width: 900px) {
+  .copy {
+    display: block;
+  }
+  .copy p:global(.lead) {
+    margin-top: 18px;
+    max-width: 40ch;
+  }
+}
+@media (max-width: 600px) {
+  .node span {
+    font-size: 12px;
+  }
+}
+
+.field:not([data-state="4"]) :is([data-receipt], [data-receipt] + path) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field[data-state="4"] [data-receipt] {
+    transition: opacity 0.25s;
+  }
+  .field[data-state="1"] canvas,
+  .field[data-state="3"] canvas {
+    mask-image: linear-gradient(90deg, #0008 38%, #000 50%, #0008 62%);
+    mask-size: 200% 100%;
+    mask-position: calc(100% - var(--travel, 0) * 100%) 0;
+  }
+}

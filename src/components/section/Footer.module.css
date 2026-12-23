@@ -1,0 +1,183 @@
+.footer {
+  position: relative;
+  text-align: center;
+  padding-top: clamp(60px, 7vw, 120px);
+  --sky: #fbf4ec;
+  --view: url("/lake-dawn.webp");
+  background: linear-gradient(var(--paper), var(--sky) 62%);
+}
+:global([data-theme="dark"]) .footer {
+  --sky: #10283f;
+  --view: url("/lake-night.webp");
+}
+.footer :is(h2, p, nav, .time) {
+  position: relative;
+}
+.footer nav a,
+.time {
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+}
+.landscape {
+  position: relative;
+  height: max(248px, min(33.333vw, 62svh));
+  margin-top: 18px;
+  container-type: size;
+}
+/* Match the crop used for the shoreline coordinates in lake.ts. */
+.landscape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--view) 88% bottom/max(100%, 300cqh) 100% no-repeat;
+  mask-image: linear-gradient(transparent, #000 12%);
+}
+.angler {
+  position: absolute;
+  left: 24.5%;
+  bottom: calc(8.8% + 0.5px);
+  translate: -50% 0;
+  height: clamp(52px, 19cqh, 76px);
+  aspect-ratio: 256/360;
+  background: transparent;
+  cursor: pointer;
+  overflow: visible;
+}
+.angler::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/luffy/fishing.webp) center bottom/contain no-repeat;
+  filter: brightness(0.95) saturate(0.94) contrast(1.03) sepia(0.08)
+    drop-shadow(0 2px 4px rgba(24, 18, 12, 0.35));
+  transform-origin: 50% 94%;
+  transform: skewX(var(--lean, 0deg));
+}
+.angler::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 5px);
+  height: 74%;
+  background: url(/luffy/fishing.webp) center bottom/contain no-repeat;
+  transform-origin: top center;
+  transform: scaleY(-0.55) skewX(calc(var(--lean, 0deg) * -1));
+  opacity: 0.2;
+  filter: blur(2.2px) brightness(0.75) saturate(0.82);
+  mask-image: linear-gradient(black 10%, transparent 92%);
+  pointer-events: none;
+}
+:global([data-theme="dark"]) .angler::before {
+  filter: brightness(0.72) saturate(0.8) contrast(1.02) sepia(0.1)
+    hue-rotate(-6deg) drop-shadow(0 3px 6px rgba(2, 8, 16, 0.65));
+}
+:global([data-theme="dark"]) .angler::after {
+  opacity: 0.16;
+  filter: blur(2.5px) brightness(0.58) saturate(0.72);
+}
+.footer h2 {
+  font-size: clamp(24px, min(7.5vw, 5vw + 10px), 78px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+}
+.footer nav,
+.time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.footer nav {
+  margin: 26px auto 12px;
+  flex-wrap: wrap;
+}
+.time {
+  font: 13px/1.3 var(--app-font);
+  margin: auto;
+  width: fit-content;
+  border: 0;
+  border-radius: 0;
+  padding: 7px 14px;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.time:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--availability);
+  border-radius: 50%;
+}
+.scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  touch-action: pan-y;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    cursor: default;
+  }
+}
+
+.footer p {
+  margin: 20px 16px 0;
+  font-size: var(--reading);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.footer blockquote {
+  position: absolute;
+  bottom: 30%;
+  width: 100%;
+  pointer-events: none;
+}
+
+.footer nav a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  width: 42px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.footer nav a svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.footer nav a:first-child {
+  width: auto;
+  padding-inline: 14px;
+  color: var(--paper);
+  background: var(--ink);
+  border-color: transparent;
+  font-weight: 500;
+}
+@media (max-width: 380px) {
+  .footer nav {
+    gap: 5px;
+  }
+  .footer nav a:first-child {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 345px) {
+  .footer nav {
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+    gap: 8px;
+  }
+  .footer nav a:first-child {
+    grid-column: 1/-1;
+  }
+}
+.footer p {
+  text-wrap: balance;
+}

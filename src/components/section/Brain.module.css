@@ -1,0 +1,235 @@
+.brain {
+  width: 100%;
+  container-type: inline-size;
+}
+.query,
+.source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.query {
+  border-bottom: 1px solid var(--line);
+}
+.query:focus-within {
+  border-color: var(--ink);
+}
+.query input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  font-size: clamp(16px, 4.4cqw, 21px);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.answer {
+  padding: 26px 0 18px;
+}
+.answer blockquote,
+.answer p {
+  font-size: clamp(22px, 6.3cqw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  text-wrap: balance;
+  max-width: 26ch;
+}
+.source {
+  margin-top: 16px;
+  font-size: 13px;
+  gap: 6px;
+}
+.source button {
+  margin-left: auto;
+  min-height: 34px;
+}
+.examples {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.examples button {
+  color: var(--muted);
+  min-height: 42px;
+  font-size: 14px;
+  text-align: left;
+  letter-spacing: -0.015em;
+}
+.examples button[aria-pressed="true"],
+.examples button:hover,
+.source button:hover {
+  color: var(--ink);
+}
+.examples button[aria-pressed="true"] svg {
+  transform: rotate(45deg);
+}
+
+.passage {
+  position: relative;
+}
+.passage[data-example="true"] blockquote {
+  width: 72%;
+}
+.sketch {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 26%;
+  overflow: visible;
+  pointer-events: none;
+}
+.trail {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 6;
+}
+.spark {
+  stroke: #af7519;
+}
+:global([data-theme="dark"]) .spark {
+  stroke: #f1c477;
+}
+.answer {
+  min-height: clamp(184px, 44cqw, 222px);
+}
+.answer mark {
+  color: inherit;
+  background: none;
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.answer mark::after {
+  content: "";
+  position: absolute;
+  inset: 54% -2% 3%;
+  z-index: -1;
+  background: #e9b15270;
+  clip-path: polygon(1% 14%, 99% 0, 98% 82%, 0 100%);
+  transform-origin: left;
+}
+.examples button {
+  position: relative;
+}
+.examples button::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+}
+.examples button[aria-pressed="true"]::before {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brain[data-seen="true"] .passage {
+    animation: resolve 0.38s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .brain[data-seen="true"] .source {
+    animation: resolve 0.4s 0.14s ease-out backwards;
+  }
+  .brain[data-seen="true"] .object {
+    transform-origin: center;
+    animation: floatIn 0.72s cubic-bezier(0.22, 1, 0.35, 1) backwards;
+  }
+  .brain[data-seen="true"] .object path:not(.spark) {
+    stroke-dasharray: 360;
+    animation: ink 0.85s ease-out backwards;
+  }
+  .brain[data-seen="true"] .spark {
+    transform-origin: center;
+    animation: pop 0.44s 0.52s backwards;
+  }
+  .brain[data-seen="true"] .trail {
+    animation: travel 0.75s ease-out backwards;
+  }
+  .brain[data-seen="true"] mark::after {
+    animation: swipe 0.42s 0.32s cubic-bezier(0.22, 1, 0.35, 1) backwards;
+  }
+  .examples svg,
+  .examples button::before {
+    transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .examples button:active {
+    transform: scale(0.97);
+  }
+  @keyframes swipe {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes resolve {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+  @keyframes ink {
+    from {
+      stroke-dashoffset: 360;
+    }
+  }
+  @keyframes floatIn {
+    from {
+      transform: translate(-12px, 10px) rotate(-14deg) scale(0.85);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.74);
+    }
+    65% {
+      transform: scale(1.08);
+    }
+  }
+  @keyframes travel {
+    from {
+      stroke-dashoffset: 36;
+      opacity: 0;
+    }
+  }
+}
+@container (max-width:330px) {
+  .examples button {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+.passage[data-example="false"] mark {
+  white-space: normal;
+  background: #e9b15244;
+}
+.passage[data-example="false"] mark::after {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brain[data-seen="true"] [data-topic="Access"] .object {
+    animation-name: unlock;
+  }
+  .brain[data-seen="true"] [data-topic="Launch"] .object {
+    animation-name: lift;
+  }
+  @keyframes unlock {
+    from {
+      transform: rotate(-40deg) scale(0.9);
+    }
+    64% {
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes lift {
+    from {
+      transform: translate(-16px, 16px) scale(0.8);
+    }
+    70% {
+      transform: translate(3px, -3px);
+    }
+  }
+}

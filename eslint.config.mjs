@@ -14,6 +14,7 @@ const eslintConfig = [
   {
     ignores: [
       "node_modules/**",
+      ".agents/skills/transitions-*/**",
       ".next/**",
       "out/**",
       "build/**",

@@ -27,6 +27,7 @@ import type {
 
 export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
   username = "asius09",
+  embedded = false,
   endpoint = "/api/github/contributions",
   data: initialData,
   totalContributions: initialTotal,
@@ -46,6 +47,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
 
   useEffect(() => {
     setMounted(true);
+    if (embedded) return;
     try {
       const stored = localStorage.getItem(
         "github-contributions-view",
@@ -54,7 +56,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
         setViewMode(stored);
       }
     } catch {}
-  }, []);
+  }, [embedded]);
 
   const [activeTheme, setActiveTheme] = useState<ContributionTheme>(theme);
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
@@ -169,7 +171,7 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
   return (
     <motion.section
       ref={sectionRef}
-      id="github-contributions-section"
+      id={embedded ? undefined : "github-contributions-section"}
       aria-label="GitHub Contributions"
       tabIndex={-1}
       initial={fadeInUpInitial}
@@ -188,16 +190,21 @@ export const GithubContributionCard: React.FC<GithubContributionCardProps> = ({
         />
 
         <div className="flex w-full min-w-0 flex-col gap-3">
-          <ContributionHeader
-            totalCount={totalCount}
-            username={username}
-            viewMode={viewMode}
-            onViewModeChange={handleViewModeChange}
-          />
+          {!embedded && (
+            <ContributionHeader
+              totalCount={totalCount}
+              username={username}
+              viewMode={viewMode}
+              onViewModeChange={handleViewModeChange}
+            />
+          )}
 
           <div className="relative w-full min-w-0">
             <div className="w-full min-w-0">
-              <ContributionMonthLabels monthLabels={monthLabels} />
+              <ContributionMonthLabels
+                columns={weeksData.length}
+                monthLabels={monthLabels}
+              />
 
               <div
                 className="relative grid w-full min-w-0 overflow-y-clip"

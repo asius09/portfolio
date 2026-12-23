@@ -9,6 +9,7 @@ export interface ExperienceBullet {
 export interface ExperiencePosition {
   icon: ReactNode | IconType;
   role: string;
+  summary?: string;
   employmentType:
     | "Full-time"
     | "Part-time"
@@ -59,6 +60,8 @@ export const experience: ExperienceCompany[] = [
     positions: [
       {
         icon: IoCodeSlashOutline,
+        summary:
+          "Shipped iOS and Android apps, built live chat and prevented double bookings on payment retries.",
         role: "Full-Stack Developer",
         employmentType: "Full-time",
         start: "2025-09-15",
@@ -107,6 +110,8 @@ export const experience: ExperienceCompany[] = [
     positions: [
       {
         icon: IoCodeSlashOutline,
+        summary:
+          "Built role-based dashboards for vendors and operations teams and automated Shopify inventory sync.",
         role: "Full-Stack Developer",
         employmentType: "Freelance",
         start: "2026-04-01",

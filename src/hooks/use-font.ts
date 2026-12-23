@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 export type FontOption = "zain" | "outfit" | "geist" | "inter" | "schibsted";
 
 export function useFont() {
-  const [font, setFontState] = useState<FontOption>("zain");
+  const [font, setFontState] = useState<FontOption>("geist");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

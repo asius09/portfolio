@@ -4,24 +4,20 @@ export function Antigravity({
   className,
   ...props
 }: { className?: string } & React.SVGProps<SVGSVGElement>) {
+  const gradient = React.useId();
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width="24"
       height="24"
       viewBox="0 0 24 24"
-      className={`fill-[url(#google-style-gradient)] ${className}`}
+      className={className}
+      fill={`url(#${gradient})`}
       {...props}
     >
       <defs>
         {/* Vertical gradient: Blue -> Green -> Red -> Blue */}
-        <linearGradient
-          id="google-style-gradient"
-          x1="0%"
-          y1="0%"
-          x2="0%"
-          y2="100%"
-        >
+        <linearGradient id={gradient} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" style={{ stopColor: "#B1F5C4" }} />{" "}
           {/* Magic Mint */}
           <stop offset="50%" style={{ stopColor: "#4285F4" }} />{" "}

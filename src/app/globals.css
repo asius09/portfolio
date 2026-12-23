@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Zain:ital,wght@0,200;0,300;0,400;0,700;0,800;0,900;1,300;1,400&display=swap");
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
@@ -14,7 +13,7 @@
 */
 
 :root {
-  --app-font: var(--font-asius);
+  --app-font: var(--font-outfit);
   --background: theme(colors.neutral.50);
   --background-hover: theme(colors.neutral.300);
   --foreground: theme(colors.neutral.900);
@@ -22,7 +21,7 @@
   --mute: theme(colors.neutral.200);
   --card: theme(colors.white);
   --card-foreground: theme(colors.zinc.400);
-  --accent: theme(colors.blue.800);
+  --accent: theme(colors.neutral.900);
   --accent-foreground: theme(colors.white);
   --gradient-from: theme(colors.neutral.100);
   --gradient-to: theme(colors.neutral.200);
@@ -30,14 +29,6 @@
   --border: theme(colors.zinc.200);
   --border-hover: theme(colors.zinc.400);
 }
-
-:root[data-font="outfit"] { --app-font: var(--font-outfit); }
-:root[data-font="zain"] { --app-font: var(--font-asius); }
-:root[data-font="geist"] { --app-font: var(--font-geist-sans); }
-:root[data-font="inter"] { --app-font: var(--font-inter); }
-:root[data-font="schibsted"] { --app-font: var(--font-schibsted); }
-:root[data-font="ibm"] { --app-font: var(--font-ibm-plex-mono); }
-
 
 /* 
   Common grid background class for smooth light/dark transitions.
@@ -59,18 +50,18 @@
 }
 
 [data-theme="dark"] {
-  --background: theme(colors.neutral.950);
-  --background-hover: theme(colors.neutral.900);
-  --foreground: theme(colors.neutral.100);
-  --mute-foreground: theme(colors.neutral.400);
-  --mute: theme(colors.neutral.800);
-  --card: theme(colors.neutral.900);
+  --background: #101010;
+  --background-hover: #1d1d1d;
+  --foreground: #f4f4f4;
+  --mute-foreground: #b6b6b6;
+  --mute: #303030;
+  --card: #1d1d1d;
   --card-foreground: theme(colors.white);
-  --accent: theme(colors.blue.400);
-  --accent-foreground: theme(colors.neutral.900);
-  --gradient-from: theme(colors.neutral.800);
-  --gradient-to: theme(colors.neutral.900);
-  --gradient-foreground: theme(colors.neutral.100);
+  --accent: theme(colors.neutral.100);
+  --accent-foreground: #1d1d1d;
+  --gradient-from: #303030;
+  --gradient-to: #1d1d1d;
+  --gradient-foreground: #f4f4f4;
   --border: theme(colors.zinc.700);
   --border-hover: theme(colors.zinc.600);
 }
@@ -93,10 +84,9 @@
   --color-border: var(--border);
   --color-border-hover: var(--border-hover);
   --color-button-outline-shadow: var(--button-outline-shadow);
-  --font-caveat: var(--font-caveat), "Caveat", cursive;
-  --font-outfit: var(--font-outfit), "Outfit", sans-serif;
-  --font-asius: var(--font-asius), "Zain", sans-serif;
-  --font-sans: var(--app-font), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans:
+    var(--app-font), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 /* Use CSS variables for Tailwind utility classes */
 body {
@@ -151,4 +141,8 @@ button::selection {
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
   }
+}
+
+html:has(.blueprint[data-playing]) nextjs-portal {
+  visibility: hidden;
 }

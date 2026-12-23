@@ -1,35 +1,43 @@
-"use client";
+import { IconBrandWhatsappFilled, IconMail } from "@tabler/icons-react";
+import { CONTACT_MAILTO } from "@/data/contact";
+import { socials } from "@/data/social";
+import { Treeline } from "./Treeline";
+import styles from "./Footer.module.css";
 
-import React from "react";
-import { motion } from "motion/react";
-import {
-  fadeInUpInitial,
-  fadeInUpAnimate,
-  getFadeInUpTransition,
-  DEFAULT_VIEWPORT,
-} from "@/lib/animations";
-
-export const Footer = () => {
-  const currentYear = new Date().getFullYear();
-
+export function Footer({ quote }: { quote?: string }) {
   return (
-    <footer
-      id="footer-section"
-      className="mt-12 w-full pt-4 pb-8"
-      aria-label="Footer"
-    >
-      <motion.div
-        initial={fadeInUpInitial}
-        whileInView={fadeInUpAnimate}
-        viewport={DEFAULT_VIEWPORT}
-        transition={getFadeInUpTransition(0.06)}
-        className="border-border/40 text-muted-foreground flex flex-col items-start justify-between gap-3 border-t pt-6 text-xs sm:flex-row sm:items-center"
-      >
-        <p className="font-normal">
-          © {currentYear}{" "}
-          <span className="text-foreground font-medium">Bobby</span>
-        </p>
-      </motion.div>
+    <footer id="footer-section" className={styles.footer}>
+      <h2>Let’s work together.</h2>
+      <p>I’m open to full-time roles, remote or with relocation.</p>
+      <nav aria-label="Contact">
+        <a href={CONTACT_MAILTO} target="_blank" rel="noopener noreferrer">
+          <IconMail size={18} stroke={1.75} />
+          Email Bobby
+        </a>
+        {socials.map(({ Icon, href, ariaLabel }) => (
+          <a
+            key={href}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={ariaLabel === "Twitter" ? "X" : ariaLabel}
+            title={ariaLabel === "Twitter" ? "X" : ariaLabel}
+          >
+            <Icon size={18} />
+          </a>
+        ))}
+        <a
+          href="https://wa.me/919315405304"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp"
+          title="WhatsApp"
+        >
+          <IconBrandWhatsappFilled size={19} />
+        </a>
+      </nav>
+      <Treeline />
+      {quote && <blockquote>{quote}</blockquote>}
     </footer>
   );
-};
+}

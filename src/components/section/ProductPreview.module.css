@@ -1,0 +1,148 @@
+.frame {
+  position: relative;
+  width: min(40vw, 510px);
+  font: 14px/1.4 var(--app-font);
+  text-align: left;
+}
+.frame button {
+  cursor: pointer;
+}
+
+.frame nav,
+.frame button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trip nav button {
+  border-radius: 7px;
+  min-height: 34px;
+  padding: 6px 10px;
+  font: 500 13px/1.2 var(--app-font);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.steps {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.steps b {
+  width: 14px;
+  height: 2px;
+  background: var(--line);
+}
+.trip nav .steps b span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.phone button {
+  user-select: none;
+}
+.phone button:active {
+  cursor: grabbing;
+}
+.phone {
+  display: grid;
+  place-items: center;
+  grid-template-rows: 100%;
+  height: min(54svh, 485px, 37vw);
+  perspective: 1100px;
+  touch-action: pan-y pinch-zoom;
+}
+.phone button {
+  grid-area: 1/1;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 240/520;
+  border-radius: 11% / 5%;
+  overflow: hidden;
+  background: #222;
+  border: 3px solid #1d1d1f;
+  box-shadow:
+    0 0 0 1px #888,
+    0 12px 26px -10px #0005;
+}
+.phone img {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.trip nav {
+  margin: clamp(18px, 3svh, 36px) auto 0;
+  justify-content: space-between;
+  width: min(100%, 260px);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.trip nav button {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+}
+.trip nav button:first-child svg {
+  rotate: 180deg;
+}
+.trip nav span {
+  text-align: center;
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone button {
+    transition:
+      translate var(--duration-fast) var(--ease-smooth-out),
+      scale 160ms ease-out;
+  }
+  .phone button:active {
+    scale: 0.975;
+  }
+  @media (hover: hover) {
+    .phone button[data-offset="1"]:hover,
+    .phone button[data-offset="-1"]:hover {
+      translate: 0 -2%;
+    }
+  }
+}
+.frame nav button:not([aria-pressed="true"]):hover {
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+.frame button:focus-visible {
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame nav button {
+    transition:
+      transform var(--duration-fast) var(--ease-smooth-out),
+      background-color var(--duration-quick) var(--ease-in-out);
+  }
+  .frame nav button:active {
+    transform: scale(0.97);
+    transition-duration: var(--duration-micro);
+  }
+  .caption {
+    animation: swap var(--duration-quick) var(--ease-in-out);
+  }
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(var(--distance-micro));
+    }
+  }
+}
+@media (max-width: 800px) {
+  .frame {
+    width: min(100%, 380px);
+    font-size: 13px;
+  }
+  .phone {
+    height: min(35svh, 76vw, 340px);
+  }
+  .trip nav {
+    margin-top: 18px;
+    max-width: 280px;
+  }
+}

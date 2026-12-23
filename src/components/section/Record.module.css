@@ -1,0 +1,419 @@
+.record {
+  display: block;
+  padding: 4px 0;
+}
+.timeline {
+  position: relative;
+  --rail: 16px;
+  --row-py: clamp(18px, 1.9vw, 28px);
+  --role-size: clamp(18px, 1.55vw, 26px);
+  --inset: clamp(48px, 5vw, 76px);
+  --date: clamp(128px, 13vw, 186px);
+  --role-col: minmax(185px, 0.95fr);
+  font-size: clamp(14px, 1.05vw, 17.5px);
+  line-height: 1.42;
+  color: var(--muted);
+}
+.railSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+  color: color-mix(in srgb, var(--ink) 18%, var(--line));
+}
+.railPath {
+  fill: none;
+  stroke-width: 1.25px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.job {
+  position: relative;
+  z-index: 1;
+  padding: var(--row-py) 16px var(--row-py) var(--inset);
+  border-radius: 12px;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--date) var(--role-col) minmax(210px, 1.2fr);
+  column-gap: clamp(16px, 2vw, 28px);
+}
+
+.timeline[data-hovering="true"]
+  .job[data-active="false"]
+  :is(.date, .body, .scopeCol) {
+  opacity: 0.56;
+  filter: blur(0.9px);
+}
+
+.rowGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    440px circle at var(--rx, 50%) var(--ry, 50%),
+    color-mix(in srgb, var(--ink) 5.5%, transparent),
+    transparent 74%
+  );
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 10% 90%, transparent),
+    linear-gradient(180deg, transparent, #000 18% 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 10% 90%, transparent),
+    linear-gradient(180deg, transparent, #000 18% 82%, transparent);
+  mask-composite: intersect;
+  transition: opacity var(--duration-quick) var(--ease-smooth-out);
+}
+
+.job[data-active="true"] .rowGlow {
+  opacity: 1;
+  transition: opacity var(--motion-hover-in) var(--ease-smooth-out);
+}
+
+.node {
+  position: absolute;
+  left: var(--rail);
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  transform: translate(calc(-50% + var(--shift, 0px)), -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+.nodeDot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 78%, var(--paper));
+  box-shadow: 0 0 0 4px var(--paper);
+  transform: scale(1);
+  opacity: 1;
+  filter: blur(0px);
+}
+.node[data-current="true"] .nodeDot {
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+}
+.timeline[data-hovering="true"] .job[data-active="false"] .nodeDot {
+  background: color-mix(in srgb, var(--muted) 42%, var(--paper));
+}
+
+.nodeLogo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: #18181b;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: 0 4px 12px -4px #00000045;
+  transform: scale(0.32);
+  opacity: 0;
+  filter: blur(var(--blur-medium));
+}
+.nodeLogo img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  display: block;
+}
+
+.job + .job::after {
+  content: "";
+  position: absolute;
+  inset: 0 16px auto var(--inset);
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent 90%);
+}
+
+.job:is(:hover, :focus-within) .nodeDot,
+.job[data-active="true"] .nodeDot {
+  transform: scale(0.28);
+  opacity: 0;
+  filter: blur(var(--blur-small));
+}
+.job:is(:hover, :focus-within) .nodeLogo,
+.job[data-active="true"] .nodeLogo {
+  transform: scale(1);
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.date,
+.body,
+.scopeCol {
+  position: relative;
+  z-index: 2;
+  transform: translateX(var(--shift, 0px));
+}
+
+.scopeCol {
+  margin: 0;
+  font-size: 0.94em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.date {
+  font-size: max(12px, 0.88em);
+  letter-spacing: -0.02em;
+}
+.role {
+  display: block;
+  font-size: 1.32em;
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.042em;
+  line-height: 1.24;
+  margin-bottom: 0.12em;
+}
+.tenure {
+  display: block;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 1.15em;
+}
+.role a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.role svg {
+  color: var(--muted);
+}
+.role a:hover svg {
+  color: var(--ink);
+}
+@media (max-width: 780px) {
+  .timeline {
+    --inset: 44px;
+    --date: 0px;
+  }
+  .job {
+    grid-template-columns: 1fr;
+    gap: 0.25em;
+  }
+  .scopeCol {
+    grid-column: 1;
+    margin-top: 2px;
+  }
+}
+@media (max-width: 700px) {
+  .timeline {
+    --rail: 14px;
+    --inset: 42px;
+  }
+  .node {
+    width: 24px;
+    height: 24px;
+  }
+  .nodeLogo img {
+    width: 14px;
+    height: 14px;
+  }
+  .job {
+    padding-right: 10px;
+  }
+  .job + .job::after {
+    right: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .record {
+    position: relative;
+    display: block;
+  }
+}
+
+@media (min-width: 901px) {
+  .role {
+    font-size: var(--role-size);
+  }
+}
+@media (max-width: 480px) {
+  .timeline {
+    font-size: 14px;
+  }
+  .role {
+    margin-top: 5px;
+  }
+}
+.scope {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.95em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* Company-only floating website preview card */
+.floatingCard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(276px, 34%, 352px);
+  z-index: 8;
+  pointer-events: none;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, var(--line));
+  background: color-mix(in srgb, var(--paper) 92%, var(--ink) 8%);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 24px 48px -18px #00000048,
+    0 8px 20px -10px #00000028,
+    inset 0 1px 0 #ffffff24;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  perspective: 900px;
+  will-change: transform, opacity, filter;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 6px 6px 7px;
+}
+
+.siteFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+}
+
+.siteFrame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 1px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.cardLogo {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cardLogo img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.cardFoot strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cardFoot span:last-child {
+  margin-left: auto;
+}
+
+.cursorSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, #ffffff 12%, transparent),
+    transparent 65%
+  );
+  mix-blend-mode: soft-light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nodeDot {
+    transition:
+      background-color var(--duration-quick) var(--ease-smooth-out),
+      opacity var(--duration-quick) var(--ease-smooth-out),
+      filter var(--duration-quick) var(--ease-smooth-out),
+      transform var(--duration-quick) var(--ease-smooth-out);
+  }
+  .nodeLogo {
+    transition:
+      opacity var(--motion-hover-in) var(--ease-smooth-out),
+      filter var(--motion-hover-in) var(--ease-smooth-out),
+      transform var(--motion-hover-in) var(--ease-smooth-out);
+  }
+  .job:is(:hover, :focus-within) .nodeDot,
+  .job[data-active="true"] .nodeDot {
+    transition:
+      opacity var(--motion-hover-in) var(--ease-smooth-out),
+      filter var(--motion-hover-in) var(--ease-smooth-out),
+      transform var(--motion-hover-in) var(--ease-smooth-out);
+  }
+  .job:is(:hover, :focus-within) .nodeLogo,
+  .job[data-active="true"] .nodeLogo {
+    transition:
+      opacity 180ms var(--ease-smooth-out),
+      filter 180ms var(--ease-smooth-out),
+      transform 180ms var(--ease-smooth-out);
+  }
+  .date,
+  .body,
+  .scopeCol {
+    transition:
+      opacity var(--motion-hover-in) var(--ease-smooth-out),
+      filter var(--motion-hover-in) var(--ease-smooth-out);
+  }
+  .timeline[data-hovering="true"]
+    .job[data-active="false"]
+    :is(.date, .body, .scopeCol) {
+    transition:
+      opacity var(--duration-quick) var(--ease-smooth-out),
+      filter var(--duration-quick) var(--ease-smooth-out);
+  }
+  .role svg {
+    transition:
+      color var(--motion-hover-in) var(--ease-smooth-out),
+      transform var(--duration-quick) var(--ease-smooth-out);
+  }
+  .role a:is(:hover, :focus-visible) svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nodeDot,
+  .nodeLogo,
+  .rowGlow,
+  .date,
+  .body,
+  .scopeCol,
+  .role svg {
+    transition: none !important;
+  }
+}

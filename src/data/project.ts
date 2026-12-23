@@ -5,8 +5,6 @@ import {
   IconBrandReactNative,
   IconBrandTypescript,
   IconBrandTailwind,
-  IconBrandSupabase,
-  IconBrandFramerMotion,
   IconBrandVercel,
   IconBrandMongodb,
   IconBrandNodejs,
@@ -82,66 +80,6 @@ export const projects: Project[] = [
   },
 
   {
-    name: "StyleSnap AI",
-    description:
-      "Low-latency AI visual styling app with mobile-first inference pipeline.",
-    features: [
-      "Upload and preview images instantly",
-      "AI-powered image style generation",
-      "Free generation flow with usage restrictions",
-      "Responsive and animated modern UI",
-      "Integrated external AI APIs and cloud deployment",
-    ],
-    github: "https://github.com/asius09/stylesnap-ai",
-    live: "https://stylesnap-ai.vercel.app/",
-    image: "/stylesnap-project.png",
-    stacks: [
-      {
-        buttonKey: "nextjs",
-        label: "Next.js",
-        Icon: IconBrandNextjs,
-        className: "text-foreground",
-      },
-      {
-        buttonKey: "react",
-        label: "React",
-        Icon: IconBrandReact,
-        className: "text-cyan-600 dark:text-cyan-400",
-      },
-      {
-        buttonKey: "typescript",
-        label: "TypeScript",
-        Icon: IconBrandTypescript,
-        className: "text-blue-600 dark:text-blue-400",
-      },
-      {
-        buttonKey: "tailwind",
-        label: "TailwindCSS",
-        Icon: IconBrandTailwind,
-        className: "text-teal-600 dark:text-teal-300",
-      },
-      {
-        buttonKey: "supabase",
-        label: "Supabase",
-        Icon: IconBrandSupabase,
-        className: "text-emerald-600 dark:text-emerald-400",
-      },
-      {
-        buttonKey: "framer",
-        label: "Framer Motion",
-        Icon: IconBrandFramerMotion,
-        className: "text-pink-600 dark:text-pink-400",
-      },
-      {
-        buttonKey: "vercel",
-        label: "Vercel",
-        Icon: IconBrandVercel,
-        className: "text-foreground",
-      },
-    ],
-  },
-
-  {
     name: "Resume Zero: A local resume builder",
     description:
       "Local-first resume builder with bidirectional YAML/form sync & PDF engine.",
@@ -152,8 +90,8 @@ export const projects: Project[] = [
       "Structured layout system for resumes",
       "Fast and lightweight frontend experience",
     ],
-    github: "",
-    live: "https://r0.asius.in",
+    github: "https://github.com/asius09/resume-zero",
+    live: "",
     image: "/r0-project.png",
     stacks: [
       {
