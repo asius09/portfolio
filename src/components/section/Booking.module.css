@@ -132,6 +132,18 @@
     font-size: 12px;
   }
 }
+@media (max-width: 420px) {
+  .surface {
+    padding-inline: 8px;
+  }
+  .node {
+    width: 30%;
+  }
+  .node span {
+    font-size: 11px;
+    top: calc(100% + 8px);
+  }
+}
 
 .field:not([data-state="4"]) :is([data-receipt], [data-receipt] + path) {
   opacity: 0;

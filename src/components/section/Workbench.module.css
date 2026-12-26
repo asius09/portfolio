@@ -165,6 +165,7 @@
 .stack {
   margin: clamp(26px, 3vw, 48px) auto 0;
   container-type: inline-size;
+  overflow-x: clip;
 }
 .window {
   --tile: clamp(44px, 7cqw, 56px);

@@ -37,6 +37,9 @@ function MobileProjectPreview({
 }) {
   const [activeShot, setActiveShot] = useState(0);
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const reelRef = useRef<HTMLDivElement>(null);
+  const shotRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const scrollRafRef = useRef<number>(0);
 
   const handleSurfacePointer = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
@@ -47,16 +50,37 @@ function MobileProjectPreview({
       const ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
       el.style.setProperty("--px", `${(rx * 100).toFixed(1)}%`);
       el.style.setProperty("--py", `${(ry * 100).toFixed(1)}%`);
-      if (item.shots.length > 1 && e.pointerType !== "touch") {
-        const next = Math.min(
-          item.shots.length - 1,
-          Math.floor(rx * item.shots.length),
-        );
-        setActiveShot((prev) => (prev === next ? prev : next));
-      }
     },
-    [item.shots.length],
+    [],
   );
+
+  const handleReelScroll = useCallback(() => {
+    if (item.shots.length <= 1 || scrollRafRef.current) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = 0;
+      const reel = reelRef.current;
+      if (!reel) return;
+      const center = reel.scrollLeft + reel.clientWidth / 2;
+      let closest = 0;
+      let bestDist = Infinity;
+      shotRefs.current.forEach((btn, idx) => {
+        if (!btn) return;
+        const btnCenter = btn.offsetLeft + btn.offsetWidth / 2;
+        const dist = Math.abs(btnCenter - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          closest = idx;
+        }
+      });
+      setActiveShot((prev) => (prev === closest ? prev : closest));
+    });
+  }, [item.shots.length]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, []);
 
   if (item.kind === "interactive") {
     return (
@@ -116,35 +140,34 @@ function MobileProjectPreview({
       transition={{ duration: reduced ? 0.01 : 0.45, ease: SMOOTH_OUT }}
     >
       <div
+        ref={reelRef}
         className={s.mobileReel}
         data-kind={item.kind}
         role="group"
         aria-label={`${item.title} screenshots`}
+        onScroll={handleReelScroll}
       >
         {item.shots.map((shot, idx) => {
           const isFocused = idx === activeShot;
-          const dist = Math.abs(idx - activeShot);
           return (
             <button
               key={shot.src}
+              ref={(el) => {
+                shotRefs.current[idx] = el;
+              }}
               type="button"
               className={s.mobileShotBtn}
-              data-focused={isFocused}
+              data-focused={reduced || isFocused ? "true" : "false"}
               aria-pressed={isFocused}
               aria-label={`Show ${shot.label}`}
-              onClick={() => {
+              onClick={(e) => {
                 sound.tab(idx);
                 setActiveShot(idx);
-              }}
-              style={{
-                filter:
-                  reduced || isFocused
-                    ? "blur(0px)"
-                    : `blur(${Math.min(3.5, dist * 1.6)}px)`,
-                opacity: isFocused ? 1 : Math.max(0.45, 0.85 - dist * 0.18),
-                transform: isFocused
-                  ? "scale(1) translateY(0px)"
-                  : `scale(${Math.max(0.88, 0.96 - dist * 0.03)}) translateY(4px)`,
+                e.currentTarget.scrollIntoView({
+                  behavior: reduced ? "auto" : "smooth",
+                  inline: "center",
+                  block: "nearest",
+                });
               }}
             >
               <Image

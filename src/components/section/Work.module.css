@@ -4,9 +4,10 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   margin-bottom: clamp(22px, 3vw, 54px);
 }
 
@@ -130,6 +131,7 @@
 
 .actions {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -355,8 +357,8 @@
 }
 
 .mobileBrainCard {
-  padding: 14px 16px;
-  border-radius: 14px;
+  padding: 14px 16px 12px;
+  border-radius: 16px;
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--ink) 2%, var(--paper));
 }
@@ -382,12 +384,13 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   overflow-x: auto;
-  padding: 8px 16px 12px;
+  padding: 10px max(16px, calc(50% - 88px)) 14px;
   scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent);
 }
 
 .mobileReel::-webkit-scrollbar {
@@ -404,20 +407,32 @@
   background: #141416;
   box-shadow: 0 10px 24px -12px #0006;
   cursor: pointer;
+  opacity: 0.65;
+  filter: blur(1.5px);
+  transform: scale(0.94) translateY(3px);
+  will-change: transform, opacity, filter;
   transition:
-    filter var(--duration-fast) var(--ease-smooth-out),
-    opacity var(--duration-fast) var(--ease-smooth-out),
-    transform var(--duration-fast) var(--ease-smooth-out);
+    filter 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobileShotBtn[data-focused="true"] {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1) translateY(0px);
+  border-color: color-mix(in srgb, var(--ink) 32%, var(--line));
 }
 
 .mobileReel[data-kind="mobile"] .mobileShotBtn {
-  width: clamp(114px, 31vw, 146px);
+  width: clamp(148px, 42vw, 180px);
   aspect-ratio: 540 / 1169;
-  border-radius: 16px;
+  border-radius: 18px;
 }
 
 .mobileReel[data-kind="web"] .mobileShotBtn {
-  height: clamp(150px, 40vw, 195px);
+  height: clamp(175px, 46vw, 220px);
   width: auto;
   aspect-ratio: 4 / 3;
 }

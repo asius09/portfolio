@@ -459,7 +459,6 @@ body {
   .pitch .second-line {
     white-space: normal;
     width: 100%;
-    padding-left: 9cqw;
   }
   .second-line span {
     display: block;
@@ -654,6 +653,7 @@ html {
 }
 @media (max-width: 700px) {
   :root {
+    --edge: 5vw;
     --chapter-space: 52px;
     --chapter-size: clamp(36px, 10.1vw, 62px);
     --inset: 0px;
@@ -917,6 +917,7 @@ html {
   filter: none;
 }
 
+html,
 body {
   overflow-x: clip;
 }
@@ -1327,6 +1328,9 @@ body {
 @media (max-width: 999px) {
   .pitch h1 {
     font-size: 17.5cqw;
+  }
+  .pitch .second-line {
+    white-space: normal;
   }
   .pitch .lede {
     margin-bottom: 24px;

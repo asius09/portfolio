@@ -51,7 +51,6 @@ const TILT_SPRING = { stiffness: 250, damping: 26, mass: 0.58 };
 const NODE_SHIFT_PX = 14;
 const HOVER_IN_SEC = 0.18;
 const HOVER_OUT_SEC = 0.14;
-const RAIL_OUTER_EXT = 58;
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -282,9 +281,19 @@ export function RecordTimeline({
       const y = rowEl ? rowEl.offsetTop + rowEl.offsetHeight / 2 : 0;
       pts.push({ x: railX, y });
     });
+    const firstRow = nodes[0]?.parentElement;
+    const lastRow = nodes[nodes.length - 1]?.parentElement;
+    const padTop = firstRow
+      ? parseFloat(getComputedStyle(firstRow).paddingTop) || 0
+      : 0;
+    const padBot = lastRow
+      ? parseFloat(getComputedStyle(lastRow).paddingBottom) || 0
+      : 0;
     railSpanRef.current = {
-      topY: (pts[0]?.y ?? 0) - RAIL_OUTER_EXT,
-      botY: (pts[pts.length - 1]?.y ?? 0) + RAIL_OUTER_EXT,
+      topY: firstRow ? firstRow.offsetTop + padTop : 0,
+      botY: lastRow
+        ? lastRow.offsetTop + lastRow.offsetHeight - padBot
+        : list.offsetHeight,
     };
     basePointsRef.current = pts;
     applyShifts();

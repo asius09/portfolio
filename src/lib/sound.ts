@@ -308,15 +308,17 @@ export const sound = {
   hover(index = 0) {
     if (reducedMotion()) return;
     const ac = ensureContext(false);
-    if (!ac || !canPlay("hover", 65)) return;
-    const freq = PENTATONIC[Math.abs(index) % PENTATONIC.length];
-    tone(ac, {
-      type: "sine",
-      freq: freq * 0.9,
-      endFreq: freq,
-      duration: 0.032,
-      gain: 0.024,
-    });
+    if (!ac || !canPlay("hover", 70)) return;
+    const rate = 0.94 + (Math.abs(index) % 4) * 0.03;
+    if (!playBuffer(ac, clickBuffer, 0.045, rate)) {
+      tone(ac, {
+        type: "sine",
+        freq: 220 * rate,
+        endFreq: 145 * rate,
+        duration: 0.022,
+        gain: 0.016,
+      });
+    }
   },
 
   step(intensity = 0.5) {

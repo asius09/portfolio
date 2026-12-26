@@ -165,7 +165,19 @@
     justify-content: space-between;
   }
   .scroll {
-    margin-top: 0;
+    margin: 18px 0 10px;
+    padding-block: 6px;
+    aspect-ratio: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll canvas {
+    min-width: 640px;
   }
   .landscape p {
     font-size: 12px;
