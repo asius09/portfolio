@@ -114,6 +114,7 @@ export interface TooltipContentProps
   extends VariantProps<typeof tooltipContentVariants> {
   children: React.ReactNode;
   className?: string;
+  side?: "top" | "bottom" | "left" | "right";
   sideOffset?: number;
 }
 
