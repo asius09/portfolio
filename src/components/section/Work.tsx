@@ -263,7 +263,6 @@ function FloatingCardContent({
                 width={active.width}
                 height={active.height}
                 sizes="160px"
-                priority
               />
             </m.div>
           </AnimatePresence>
@@ -319,7 +318,6 @@ function FloatingCardContent({
               width={active.width}
               height={active.height}
               sizes="380px"
-              priority
               className={
                 active.width < active.height
                   ? s.webShotPortrait
