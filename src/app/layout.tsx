@@ -12,10 +12,10 @@ export const outfit = Outfit({
   display: "swap",
 });
 
-const SITE_URL = "https://asius.in";
+const SITE_URL = "https://www.asius.in";
 const SITE_TITLE = "Bobby — Full-Stack AI Engineer";
 const SITE_DESCRIPTION =
-  "Full-stack AI engineer in New Delhi building web, mobile, and AI products — from real-time chat and payment systems at BabySteps to semantic search and workflow tools.";
+  "Full-stack AI engineer in New Delhi building web, mobile, and AI products — from real-time chat at BabySteps to semantic search and workflow tools.";
 const PERSON_DESCRIPTION =
   "I build and ship web, mobile, and AI products — from real-time chat at BabySteps to search and workflow tools.";
 
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    siteName: "asius.",
+    siteName: "Bobby",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -184,8 +184,8 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "asius.",
-              alternateName: "Bobby",
+              name: "Bobby",
+              alternateName: "asius.",
               description: SITE_DESCRIPTION,
               url: SITE_URL,
             }),

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://asius.in/sitemap.xml
+Sitemap: https://www.asius.in/sitemap.xml
