@@ -176,6 +176,7 @@ function MobileProjectPreview({
                 width={shot.width}
                 height={shot.height}
                 sizes={item.kind === "mobile" ? "140px" : "220px"}
+                loading={idx < 3 ? "eager" : "lazy"}
               />
             </button>
           );

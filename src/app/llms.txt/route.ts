@@ -7,7 +7,7 @@ import { otherRepos, selectedWork } from "@/data/workIndex";
 
 export const dynamic = "force-static";
 
-const SITE_URL = "https://asius.in";
+const SITE_URL = "https://www.asius.in";
 
 export function GET() {
   const workLines = selectedWork.map(

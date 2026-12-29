@@ -1,24 +1,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc>https://asius.in/</loc>
+        <loc>https://www.asius.in/</loc>
         <lastmod>2024-06-11T00:00:00.000Z</lastmod>
         <changefreq>yearly</changefreq>
         <priority>1</priority>
     </url>
     <url>
-        <loc>https://asius.in/about</loc>
+        <loc>https://www.asius.in/about</loc>
         <lastmod>2024-06-11T00:00:00.000Z</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://asius.in/projects</loc>
+        <loc>https://www.asius.in/projects</loc>
         <lastmod>2024-06-11T00:00:00.000Z</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://asius.in/stack</loc>
+        <loc>https://www.asius.in/stack</loc>
         <lastmod>2024-06-11T00:00:00.000Z</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
