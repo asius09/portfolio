@@ -289,10 +289,17 @@ export function RecordTimeline({
     const padBot = lastRow
       ? parseFloat(getComputedStyle(lastRow).paddingBottom) || 0
       : 0;
+    const firstCenter = pts[0]?.y ?? 0;
+    const lastCenter = pts[pts.length - 1]?.y ?? list.offsetHeight;
     railSpanRef.current = {
-      topY: firstRow ? firstRow.offsetTop + padTop : 0,
+      topY: firstRow
+        ? Math.max(firstRow.offsetTop + padTop, firstCenter - 12)
+        : 0,
       botY: lastRow
-        ? lastRow.offsetTop + lastRow.offsetHeight - padBot
+        ? Math.min(
+            lastRow.offsetTop + lastRow.offsetHeight - padBot,
+            lastCenter + 12,
+          )
         : list.offsetHeight,
     };
     basePointsRef.current = pts;
@@ -468,7 +475,7 @@ export function RecordTimeline({
       setFaviconOverride("exp:education");
     } else if (
       company.id === "babysteps" ||
-      company.companyName === "Babysteps"
+      company.companyName.startsWith("BabySteps")
     ) {
       setFaviconOverride("exp:babysteps");
     } else {
@@ -601,7 +608,7 @@ export function RecordTimeline({
             <h3 className={styles.role}>IGNOU</h3>
             <span>{education.qualification}</span>
           </div>
-          <p className={styles.scopeCol}>Final year · Pursuing</p>
+          <p className={styles.scopeCol}>Expected 2026 · Pursuing</p>
         </div>
 
         {hoverCapable && (

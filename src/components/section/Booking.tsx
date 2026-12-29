@@ -11,6 +11,10 @@ export function Booking() {
       <div className="body" id="babysteps" tabIndex={-1}>
         <div className={styles.copy} data-typeset>
           <h2 id="engineering-title">Live chat at BabySteps</h2>
+          <p className="lead">
+            Socket-based chat for live parent-specialist messaging alongside
+            idempotent Razorpay booking flows.
+          </p>
         </div>
         <SocketStudy />
       </div>

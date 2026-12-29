@@ -1,0 +1,106 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 36px) var(--edge) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.frameWrap {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - 190px);
+  min-height: 620px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color-scheme: light;
+  overflow: hidden;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: #666;
+  background: #fafaf8;
+}
+
+.iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+}
+
+.frameWrap[data-loaded="true"] .iframe {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .header {
+    height: auto;
+    padding-block: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .frameWrap {
+    height: calc(100dvh - 230px);
+    min-height: 500px;
+  }
+}

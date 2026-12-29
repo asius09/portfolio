@@ -110,7 +110,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         icon: <IconFileDescription className="size-4" aria-hidden="true" />,
         run: () => {
           sound.click();
-          window.open("/bobby.pdf", "_blank", "noopener,noreferrer");
+          window.open("/resume", "_blank", "noopener,noreferrer");
           onOpenChange(false);
         },
       },

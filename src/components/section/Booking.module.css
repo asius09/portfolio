@@ -1,11 +1,18 @@
 .copy {
   display: flex;
-  align-items: end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 20px;
+  gap: clamp(20px, 4vw, 48px);
+}
+.copy h2 {
+  margin: 0;
+  flex-shrink: 0;
 }
 .copy p:global(.lead) {
-  max-width: 29ch;
+  margin: 0;
+  max-width: 38ch;
+  text-align: right;
+  text-wrap: balance;
 }
 .study:global(.band) {
   --wave: var(--signal);
@@ -125,6 +132,7 @@
   .copy p:global(.lead) {
     margin-top: 18px;
     max-width: 40ch;
+    text-align: left;
   }
 }
 @media (max-width: 600px) {

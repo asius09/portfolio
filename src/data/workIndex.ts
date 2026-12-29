@@ -28,8 +28,8 @@ export const selectedWork: ProjectEntry[] = [
     summary:
       "Hybrid semantic and keyword search that surfaces exact answers without hunting through docs.",
     stack: "TypeScript · PostgreSQL · pgvector",
-    link: "https://github.com/asius09/company-brain/blob/master/company-brain/apps/api/src/search.ts",
-    action: "Read code",
+    link: "https://github.com/asius09/company-brain",
+    action: "View repo",
     kind: "interactive",
     shots: [],
   },
@@ -41,8 +41,8 @@ export const selectedWork: ProjectEntry[] = [
     summary:
       "iOS and Android trip planner that keeps a running budget as you add stops to your itinerary.",
     stack: "React Native · Hono · PostgreSQL",
-    link: "https://raw.githubusercontent.com/asius09/travel-planner/main/apps/mobile/assets/screens/19_demo_walkthrough.mp4",
-    action: "Walkthrough",
+    link: "https://github.com/asius09/travel-planner",
+    action: "View repo",
     kind: "mobile",
     shots: [
       {
