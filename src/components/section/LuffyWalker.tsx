@@ -115,9 +115,9 @@ export function LuffyWalker() {
     const initAnglerRect = anglerEl?.getBoundingClientRect();
     const startsDocked = Boolean(
       initAnglerRect &&
-        initAnglerRect.width > 0 &&
-        initAnglerRect.bottom <= vh - 12 &&
-        initAnglerRect.bottom > 36,
+      initAnglerRect.width > 0 &&
+      initAnglerRect.bottom <= vh - 12 &&
+      initAnglerRect.bottom > 36,
     );
     if (anglerEl) {
       anglerEl.style.transition =
@@ -311,6 +311,10 @@ export function LuffyWalker() {
     }
 
     function tick(now: number) {
+      if (document.hidden) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
@@ -324,9 +328,9 @@ export function LuffyWalker() {
 
       const heroOwnsLuffy = Boolean(
         document.documentElement.dataset.opening === "pending" ||
-          document.querySelector(
-            "[data-playing], [data-traversing], [data-character-active]",
-          ),
+        document.querySelector(
+          "[data-playing], [data-traversing], [data-character-active]",
+        ),
       );
       if (heroOwnsLuffy) {
         if (persisted || dropping || dockPhase !== "none" || alpha > 0) {
@@ -359,11 +363,11 @@ export function LuffyWalker() {
       const anglerRect = anglerEl?.getBoundingClientRect();
       const dockVisible = Boolean(
         persisted &&
-          !dropping &&
-          anglerRect &&
-          anglerRect.width > 0 &&
-          anglerRect.bottom <= vh - 12 &&
-          anglerRect.bottom > 36,
+        !dropping &&
+        anglerRect &&
+        anglerRect.width > 0 &&
+        anglerRect.bottom <= vh - 12 &&
+        anglerRect.bottom > 36,
       );
       const dockCenterX = anglerRect
         ? clamp(anglerRect.left + anglerRect.width / 2, 40, vw - 40)
@@ -712,7 +716,20 @@ export function LuffyWalker() {
       }
     }
 
+    function onVisibilityChange() {
+      if (document.hidden) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else if (!raf && !disposed) {
+        prevTime = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
     raf = requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       disposed = true;
@@ -721,6 +738,7 @@ export function LuffyWalker() {
         anglerEl.style.opacity = "";
         anglerEl.style.transition = "";
       }
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("luffy-handoff", onHandoff);
       window.removeEventListener("replay-opening", onReplayOpening);
       window.removeEventListener("scroll", onScroll);

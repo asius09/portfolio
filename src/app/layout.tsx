@@ -16,6 +16,8 @@ const SITE_URL = "https://asius.in";
 const SITE_TITLE = "Bobby — Full-Stack AI Engineer";
 const SITE_DESCRIPTION =
   "Full-stack AI engineer in New Delhi building web, mobile, and AI products — from real-time chat and payment systems at BabySteps to semantic search and workflow tools.";
+const PERSON_DESCRIPTION =
+  "I build and ship web, mobile, and AI products — from real-time chat at BabySteps to search and workflow tools.";
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
@@ -147,7 +149,7 @@ export default function RootLayout({
               alternateName: "asius",
               url: SITE_URL,
               jobTitle: "Full-Stack AI Engineer",
-              description: SITE_DESCRIPTION,
+              description: PERSON_DESCRIPTION,
               email: CONTACT_EMAIL,
               worksFor: {
                 "@type": "Organization",

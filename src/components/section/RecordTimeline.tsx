@@ -668,7 +668,6 @@ export function RecordTimeline({
                         width={1024}
                         height={576}
                         sizes="380px"
-                        priority
                       />
                     </div>
                     <div className={styles.cardFoot}>
