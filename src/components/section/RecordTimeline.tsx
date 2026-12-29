@@ -281,15 +281,9 @@ export function RecordTimeline({
       const y = rowEl ? rowEl.offsetTop + rowEl.offsetHeight / 2 : 0;
       pts.push({ x: railX, y });
     });
-    const firstRow = nodes[0]?.parentElement;
-    const lastRow = nodes[nodes.length - 1]?.parentElement;
-    const firstCenter = pts[0]?.y ?? 0;
-    const lastCenter = pts[pts.length - 1]?.y ?? list.offsetHeight;
     railSpanRef.current = {
-      topY: firstRow ? Math.max(0, firstCenter - 22) : 0,
-      botY: lastRow
-        ? Math.min(list.offsetHeight, lastCenter + 22)
-        : list.offsetHeight,
+      topY: 0,
+      botY: list.offsetHeight,
     };
     basePointsRef.current = pts;
     applyShifts();
