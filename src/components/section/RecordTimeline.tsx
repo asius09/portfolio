@@ -283,23 +283,12 @@ export function RecordTimeline({
     });
     const firstRow = nodes[0]?.parentElement;
     const lastRow = nodes[nodes.length - 1]?.parentElement;
-    const padTop = firstRow
-      ? parseFloat(getComputedStyle(firstRow).paddingTop) || 0
-      : 0;
-    const padBot = lastRow
-      ? parseFloat(getComputedStyle(lastRow).paddingBottom) || 0
-      : 0;
     const firstCenter = pts[0]?.y ?? 0;
     const lastCenter = pts[pts.length - 1]?.y ?? list.offsetHeight;
     railSpanRef.current = {
-      topY: firstRow
-        ? Math.max(firstRow.offsetTop + padTop, firstCenter - 12)
-        : 0,
+      topY: firstRow ? Math.max(0, firstCenter - 22) : 0,
       botY: lastRow
-        ? Math.min(
-            lastRow.offsetTop + lastRow.offsetHeight - padBot,
-            lastCenter + 12,
-          )
+        ? Math.min(list.offsetHeight, lastCenter + 22)
         : list.offsetHeight,
     };
     basePointsRef.current = pts;
@@ -506,8 +495,8 @@ export function RecordTimeline({
               y2="300"
             >
               <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
-              <stop offset="14%" stopColor="currentColor" stopOpacity="1" />
-              <stop offset="86%" stopColor="currentColor" stopOpacity="1" />
+              <stop offset="5%" stopColor="currentColor" stopOpacity="1" />
+              <stop offset="95%" stopColor="currentColor" stopOpacity="1" />
               <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
             </linearGradient>
           </defs>
