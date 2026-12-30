@@ -35,8 +35,13 @@ export function Hero() {
             at <strong>BabySteps</strong> to search and workflow tools.
           </p>
           <div className="hero-actions">
-            <a className="cta cta-primary" href={profile.resume} download>
-              Resume PDF{" "}
+            <a
+              className="cta cta-primary"
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Resume{" "}
               <svg
                 aria-hidden
                 width="16"
@@ -46,7 +51,11 @@ export function Hero() {
                 stroke="currentColor"
                 strokeWidth="1.6"
               >
-                <path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3" />
+                <path
+                  d="M7 13L15 5M15 5H9M15 5V11"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </a>
             <a

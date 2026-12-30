@@ -37,12 +37,12 @@ export interface ExperienceCompany {
 
 export const experience: ExperienceCompany[] = [
   {
-    companyName: "Babysteps",
+    companyName: "BabySteps",
     status: "active",
     companyDisplay: {
       logoUrl: "/babysteps.png",
       websiteUrl: "https://www.babysteps.world",
-      displayName: "Babysteps",
+      displayName: "BabySteps",
     },
     techBadges: [
       "React",
@@ -62,7 +62,7 @@ export const experience: ExperienceCompany[] = [
         icon: IoCodeSlashOutline,
         summary:
           "Shipped iOS and Android apps, built live chat and prevented double bookings on payment retries.",
-        role: "Full-Stack Developer",
+        role: "Full-Stack AI Engineer",
         employmentType: "Full-time",
         start: "2025-09-15",
         end: "Present",
@@ -112,7 +112,7 @@ export const experience: ExperienceCompany[] = [
         icon: IoCodeSlashOutline,
         summary:
           "Built role-based dashboards for vendors and operations teams and automated Shopify inventory sync.",
-        role: "Full-Stack Developer",
+        role: "Full-Stack AI Engineer",
         employmentType: "Freelance",
         start: "2026-04-01",
         end: "2026-05-12",

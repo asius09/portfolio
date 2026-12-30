@@ -6,7 +6,7 @@ export const education: {
   {
     institution: "Indira Gandhi National Open University (IGNOU)",
     qualification: "Bachelor of Computer Applications (BCA)",
-    details: "Final Year (Pursuing)",
+    details: "Expected 2026 (Pursuing)",
   },
   {
     institution: "Shri Guru Tegh Bahadur Khalsa Boys Sr. Sec. School",

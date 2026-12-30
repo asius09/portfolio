@@ -153,7 +153,7 @@ export default function RootLayout({
               email: CONTACT_EMAIL,
               worksFor: {
                 "@type": "Organization",
-                name: "Babysteps",
+                name: "BabySteps",
                 url: "https://www.babysteps.world",
               },
               knowsAbout: [

@@ -281,19 +281,9 @@ export function RecordTimeline({
       const y = rowEl ? rowEl.offsetTop + rowEl.offsetHeight / 2 : 0;
       pts.push({ x: railX, y });
     });
-    const firstRow = nodes[0]?.parentElement;
-    const lastRow = nodes[nodes.length - 1]?.parentElement;
-    const padTop = firstRow
-      ? parseFloat(getComputedStyle(firstRow).paddingTop) || 0
-      : 0;
-    const padBot = lastRow
-      ? parseFloat(getComputedStyle(lastRow).paddingBottom) || 0
-      : 0;
     railSpanRef.current = {
-      topY: firstRow ? firstRow.offsetTop + padTop : 0,
-      botY: lastRow
-        ? lastRow.offsetTop + lastRow.offsetHeight - padBot
-        : list.offsetHeight,
+      topY: 0,
+      botY: list.offsetHeight,
     };
     basePointsRef.current = pts;
     applyShifts();
@@ -468,7 +458,7 @@ export function RecordTimeline({
       setFaviconOverride("exp:education");
     } else if (
       company.id === "babysteps" ||
-      company.companyName === "Babysteps"
+      company.companyName.startsWith("BabySteps")
     ) {
       setFaviconOverride("exp:babysteps");
     } else {
@@ -499,8 +489,8 @@ export function RecordTimeline({
               y2="300"
             >
               <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
-              <stop offset="14%" stopColor="currentColor" stopOpacity="1" />
-              <stop offset="86%" stopColor="currentColor" stopOpacity="1" />
+              <stop offset="5%" stopColor="currentColor" stopOpacity="1" />
+              <stop offset="95%" stopColor="currentColor" stopOpacity="1" />
               <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -601,7 +591,7 @@ export function RecordTimeline({
             <h3 className={styles.role}>IGNOU</h3>
             <span>{education.qualification}</span>
           </div>
-          <p className={styles.scopeCol}>Final year · Pursuing</p>
+          <p className={styles.scopeCol}>Expected 2026 · Pursuing</p>
         </div>
 
         {hoverCapable && (
