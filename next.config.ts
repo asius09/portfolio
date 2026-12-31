@@ -11,6 +11,7 @@ const securityHeaders = [
       "font-src 'self' data:",
       "connect-src 'self' https://www.google-analytics.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://static.cloudflareinsights.com",
       "media-src 'self'",
+      "frame-src 'self' https://docs.google.com",
       "frame-ancestors 'self' https://bestportfolio.in https://www.bestportfolio.in",
     ].join("; "),
   },

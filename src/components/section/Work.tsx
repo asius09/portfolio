@@ -566,6 +566,8 @@ export function Work() {
         >
           {selectedWork.map((item, i) => {
             const isHovered = activeIndex === i;
+            const githubUrl = "https://github.com/asius09/" + item.repo;
+            const hasDistinctGithubLink = item.link !== githubUrl;
             return (
               <article
                 key={item.id}
@@ -600,15 +602,17 @@ export function Work() {
                         {item.action}
                         <IconArrowUpRight size={14} stroke={2.2} aria-hidden />
                       </a>
-                      <a
-                        href={"https://github.com/asius09/" + item.repo}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={item.title + " on GitHub"}
-                      >
-                        <IconBrandGithubFilled size={15} aria-hidden />
-                        GitHub
-                      </a>
+                      {hasDistinctGithubLink && (
+                        <a
+                          href={githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={item.title + " on GitHub"}
+                        >
+                          <IconBrandGithubFilled size={15} aria-hidden />
+                          GitHub
+                        </a>
+                      )}
                     </div>
                   </div>
                   <p className={s.summary}>{item.summary}</p>
