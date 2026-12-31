@@ -41,3 +41,11 @@
 ## ui-sdk
 
 Before using ui-sdk, follow the ui-sdk skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
+
+## Pull requests
+
+Follow `.github/pull_request_template.md`.
+
+- Title: 60 chars max. Outcome only. No file names.
+- Body: `## Why` (one sentence), `## What` (short bullets), `## Checked` (one line).
+- No essays. No file-by-file lists.
