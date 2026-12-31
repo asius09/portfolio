@@ -1,0 +1,247 @@
+@property --recognition-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --recognition-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+.archive {
+  margin-inline: var(--edge);
+  color: var(--ink);
+  --pixel: #45495050;
+  --silver: #63666c;
+  --polish: #2b2d31;
+  --edge-light: #fff;
+  --surface: #16181d09;
+  --reflection: #ffffffc4;
+  --glint: #ffffff52;
+  --relief: #1a1d2340;
+  --contact: #14181f1a;
+}
+:global([data-theme="dark"]) .archive {
+  --pixel: #cbd0db65;
+  --silver: #a1a6ae;
+  --polish: #f3f5f8;
+  --edge-light: #ffffff19;
+  --edge-glint: #ffffff70;
+  --surface: #ffffff0b;
+  --reflection: #ffffff17;
+  --glint: #fff;
+  --relief: #555963;
+  --contact: #0009;
+}
+.archive h2 {
+  margin-bottom: clamp(20px, 1.9vw, 32px);
+  font: 500 var(--chapter-size)/1 var(--app-font);
+  letter-spacing: -0.065em;
+}
+.stage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.1vw, 20px);
+}
+.stage a {
+  --fade: 600ms;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(88px, 8vw, 144px);
+  overflow: clip;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  background:
+    linear-gradient(160deg, var(--surface), transparent 62%, var(--surface)),
+    var(--surface);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px var(--edge-light),
+    0 5px 16px -12px #0002;
+  font: 500 clamp(23px, 2.55vw, 46px)/1.2 var(--app-font);
+  letter-spacing: -0.035em;
+}
+.pixels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: var(--pixel);
+  filter: blur(2.4px);
+  opacity: 0.8;
+}
+.pixels rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.74);
+  fill-opacity: 0.045;
+}
+.stage a:is(:active, :focus-visible) rect {
+  fill-opacity: 0.38;
+}
+.stage a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;
+  opacity: var(--edge-power, 0);
+  background: radial-gradient(
+    ellipse 42% 75% at var(--recognition-x) var(--recognition-y),
+    var(--edge-glint, #fff),
+    transparent
+  );
+  mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+.stage a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 54% 110% at var(--recognition-x) var(--recognition-y),
+    var(--reflection),
+    transparent
+  );
+}
+.stage a:first-child span {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.stage a:nth-child(2) span {
+  font-weight: 450;
+  letter-spacing: -0.025em;
+}
+.stage a:last-child span {
+  font-weight: 600;
+  letter-spacing: -0.055em;
+}
+.stage span {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  color: var(--silver);
+  filter: drop-shadow(0 1px 0 var(--relief))
+    drop-shadow(0 1px 1px var(--contact));
+}
+@supports (background-clip: text) {
+  .stage span {
+    color: transparent;
+    background: linear-gradient(
+      175deg,
+      var(--polish) 16%,
+      var(--silver) 45%,
+      var(--polish) 80%
+    );
+    background-clip: text;
+  }
+  .stage span::after {
+    content: attr(data-word);
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      112deg,
+      transparent calc(var(--recognition-x) - 9%),
+      var(--glint) var(--recognition-x),
+      transparent calc(var(--recognition-x) + 9%)
+    );
+    background-clip: text;
+  }
+}
+.stage a::before,
+.stage span::after {
+  opacity: var(--lit, 0);
+}
+@media (hover: hover) {
+  .stage a:hover {
+    --lit: 1;
+    --fade: 280ms;
+  }
+}
+.stage a:focus-visible {
+  --lit: 1;
+  --fade: 280ms;
+  --recognition-x: 50% !important;
+  --recognition-y: 50% !important;
+}
+.stage a:is(:hover, :focus-visible) span {
+  filter: drop-shadow(0 1.5px 0 var(--relief))
+    drop-shadow(0 3px 2px var(--contact));
+}
+.stage a:active {
+  --lit: 0.45;
+  --fade: var(--duration-micro);
+}
+.stage a:active span {
+  filter: drop-shadow(0 -1px 0 var(--contact))
+    drop-shadow(0 1px 0 var(--edge-light));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pixels rect {
+    transition:
+      transform var(--fade) var(--ease-smooth-out),
+      fill-opacity var(--fade) var(--ease-out);
+  }
+  .pixels rect[style] {
+    transition-duration: var(--duration-quick);
+  }
+  .stage a {
+    transition:
+      --recognition-x 190ms var(--ease-smooth-out),
+      --recognition-y 190ms var(--ease-smooth-out);
+  }
+  .stage a::after {
+    transition: opacity 360ms var(--ease-smooth-out);
+  }
+  .stage a::before,
+  .stage span::after {
+    transition: opacity var(--fade) var(--ease-out);
+  }
+  .stage span {
+    transition: filter var(--fade) var(--ease-smooth-out);
+  }
+  .stage[data-entered] a {
+    animation: appear var(--duration-slow) var(--ease-smooth-out) backwards;
+  }
+  .stage[data-entered] a:nth-child(2) {
+    animation-delay: var(--duration-stagger);
+  }
+  .stage[data-entered] a:last-child {
+    animation-delay: var(--duration-micro);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0.35;
+  }
+}
+@media (max-width: 700px) {
+  .stage {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .stage a {
+    min-height: clamp(72px, 20vw, 90px);
+    font-size: clamp(25px, 7vw, 32px);
+  }
+}
+@media (forced-colors: active) {
+  .stage span {
+    color: LinkText;
+    filter: none;
+  }
+  .pixels,
+  .stage span::after {
+    display: none;
+  }
+}
