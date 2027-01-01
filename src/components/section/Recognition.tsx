@@ -1,13 +1,100 @@
 "use client";
 
+import { Geist, Jacquard_24 } from "next/font/google";
+import localFont from "next/font/local";
 import { useEffect, useRef } from "react";
 import styles from "./Recognition.module.css";
 
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin"],
+  weight: ["600"],
+  display: "swap",
+  preload: false,
+});
+
+const jacquard = Jacquard_24({
+  variable: "--font-jacquard",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  preload: false,
+});
+
+const allo = localFont({
+  src: "../../app/fonts/AlloWordmark.woff2",
+  variable: "--font-allo",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+});
+
 const publications = [
-  ["BestPortfolio", "https://bestportfolio.in/portfolio/bobby"],
-  ["portfolios.here", "https://portfolios.here/bobby"],
-  ["mintdesign.site", "https://mintdesign.site/directory/bobby"],
+  {
+    id: "bestportfolio",
+    label: "Bestportfolio",
+    href: "https://bestportfolio.in/portfolio/bobby",
+  },
+  {
+    id: "portfolios-here",
+    label: "portfolios.here",
+    href: "https://portfolios.here/bobby",
+  },
+  {
+    id: "mint",
+    label: "mintdesign.site",
+    href: "https://mintdesign.site/directory/bobby",
+  },
+] as const;
+
+type PublicationId = (typeof publications)[number]["id"];
+
+// Exact per-letter variable axes from portfolios.here's live wordmark.
+const portfoliosWave: ReadonlyArray<[string, number, number]> = [
+  ["p", 232, 100],
+  ["o", 260, 100],
+  ["r", 284, 100],
+  ["t", 296, 100],
+  ["f", 300, 100],
+  ["o", 288, 100],
+  ["l", 264, 100],
+  ["i", 236, 100],
+  ["o", 204, 99],
+  ["s", 180, 96],
+  [".", 164, 92],
+  ["h", 160, 90],
+  ["e", 172, 87],
+  ["r", 192, 86],
+  ["e", 220, 85],
 ];
+
+function WordmarkContent({ id }: { id: PublicationId }) {
+  if (id === "bestportfolio") {
+    return (
+      <>
+        Bestportfolio
+        <span className={styles.brandDot} aria-hidden="true" />
+      </>
+    );
+  }
+  if (id === "portfolios-here") {
+    return (
+      <>
+        {portfoliosWave.map(([char, wght, rond], index) => (
+          <span
+            key={index}
+            style={{
+              fontVariationSettings: `"wght" ${wght}, "ROND" ${rond}`,
+            }}
+          >
+            {char}
+          </span>
+        ))}
+      </>
+    );
+  }
+  return <>mint</>;
+}
 
 const columns = 12;
 const rows = 4;
@@ -150,17 +237,25 @@ export function Recognition() {
       className={styles.archive}
     >
       <h2 id="recognition-heading">Featured on</h2>
-      <div className={styles.stage} ref={stage}>
-        {publications.map(([name, href]) => (
+      <div
+        className={`${styles.stage} ${geist.variable} ${allo.variable} ${jacquard.variable}`}
+        ref={stage}
+      >
+        {publications.map(({ id, label, href }) => (
           <a
             key={href}
-            aria-label={name}
+            aria-label={label}
             href={href}
             target="_blank"
             rel="noopener noreferrer"
           >
             <GlassPixels />
-            <span data-word={name}>{name}</span>
+            <span className={styles.wordmark} data-brand={id}>
+              <WordmarkContent id={id} />
+              <span className={styles.glint} aria-hidden="true">
+                <WordmarkContent id={id} />
+              </span>
+            </span>
           </a>
         ))}
       </div>

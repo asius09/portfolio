@@ -113,19 +113,35 @@
     transparent
   );
 }
-.stage a:first-child span {
-  font-weight: 700;
-  letter-spacing: -0.045em;
-}
-.stage a:nth-child(2) span {
-  font-weight: 450;
-  letter-spacing: -0.025em;
-}
-.stage a:last-child span {
+.wordmark[data-brand="bestportfolio"] {
+  font-family: var(--font-geist), sans-serif;
   font-weight: 600;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
 }
-.stage span {
+.wordmark[data-brand="portfolios-here"] {
+  font-family: var(--font-allo), sans-serif;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+.wordmark[data-brand="mint"] {
+  font-family: var(--font-jacquard), serif;
+  font-size: 1.65em;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.brandDot {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.05em;
+  border-radius: 50%;
+  background: var(--silver);
+}
+.glint {
+  display: none;
+}
+.wordmark {
   position: relative;
   width: 100%;
   text-align: center;
@@ -135,7 +151,7 @@
     drop-shadow(0 1px 1px var(--contact));
 }
 @supports (background-clip: text) {
-  .stage span {
+  .wordmark {
     color: transparent;
     background: linear-gradient(
       175deg,
@@ -145,8 +161,8 @@
     );
     background-clip: text;
   }
-  .stage span::after {
-    content: attr(data-word);
+  .glint {
+    display: block;
     position: absolute;
     inset: 0;
     background: linear-gradient(
@@ -159,7 +175,7 @@
   }
 }
 .stage a::before,
-.stage span::after {
+.glint {
   opacity: var(--lit, 0);
 }
 @media (hover: hover) {
@@ -174,7 +190,7 @@
   --recognition-x: 50% !important;
   --recognition-y: 50% !important;
 }
-.stage a:is(:hover, :focus-visible) span {
+.stage a:is(:hover, :focus-visible) .wordmark {
   filter: drop-shadow(0 1.5px 0 var(--relief))
     drop-shadow(0 3px 2px var(--contact));
 }
@@ -182,7 +198,7 @@
   --lit: 0.45;
   --fade: var(--duration-micro);
 }
-.stage a:active span {
+.stage a:active .wordmark {
   filter: drop-shadow(0 -1px 0 var(--contact))
     drop-shadow(0 1px 0 var(--edge-light));
 }
@@ -204,10 +220,10 @@
     transition: opacity 360ms var(--ease-smooth-out);
   }
   .stage a::before,
-  .stage span::after {
+  .glint {
     transition: opacity var(--fade) var(--ease-out);
   }
-  .stage span {
+  .wordmark {
     transition: filter var(--fade) var(--ease-smooth-out);
   }
   .stage[data-entered] a {
@@ -236,12 +252,12 @@
   }
 }
 @media (forced-colors: active) {
-  .stage span {
+  .wordmark {
     color: LinkText;
     filter: none;
   }
   .pixels,
-  .stage span::after {
+  .glint {
     display: none;
   }
 }
