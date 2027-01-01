@@ -2,7 +2,6 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
-import type { GithubOgSummary } from "@/lib/githubStats";
 
 export const OG_SIZE = {
   width: 1200,
@@ -83,6 +82,7 @@ export async function renderOgImage(
         fontFamily: "Outfit",
       }}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element -- Satori ImageResponse requires native <img> */}
       <img
         alt=""
         src={bgSrc}
@@ -219,197 +219,6 @@ export async function renderOgImage(
     {
       ...OG_SIZE,
       fonts,
-    },
-  );
-}
-
-function contributionColor(count: number, maxCount: number): string {
-  if (count <= 0) return "rgba(245, 245, 247, 0.1)";
-  const ratio = count / Math.max(1, maxCount);
-  if (ratio <= 0.25) return "#0e4429";
-  if (ratio <= 0.5) return "#006d32";
-  if (ratio <= 0.75) return "#26a641";
-  return "#39d353";
-}
-
-export async function renderGithubOgImage(
-  summary: GithubOgSummary,
-): Promise<ImageResponse> {
-  const bgSrc = await getBackgroundDataUrl();
-  const maxCount = summary.contributions.reduce(
-    (max, day) => (day.count > max ? day.count : max),
-    1,
-  );
-  const formattedTotal = summary.totalContributions.toLocaleString("en-US");
-  const metaParts = [`${summary.activeDays} active days`];
-  if (summary.publicRepos !== null) {
-    metaParts.push(`${summary.publicRepos} public repos`);
-  }
-
-  return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        padding: "56px 68px",
-        position: "relative",
-        backgroundColor: "#0a1624",
-        fontFamily: "Outfit",
-      }}
-    >
-      <img
-        alt=""
-        src={bgSrc}
-        width={1200}
-        height={630}
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: 1200,
-          height: 630,
-        }}
-      />
-
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: 1200,
-          height: 630,
-          backgroundImage:
-            "linear-gradient(180deg, rgba(6, 12, 22, 0.52) 0%, rgba(6, 12, 22, 0.44) 55%, rgba(4, 9, 16, 0.74) 100%)",
-          display: "flex",
-        }}
-      />
-
-      <div
-        style={{
-          position: "relative",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            fontFamily: "IBM Plex Mono",
-            fontSize: 22,
-            fontWeight: 500,
-            color: "rgba(245, 245, 247, 0.85)",
-            backgroundColor: "rgba(10, 22, 36, 0.62)",
-            border: "1px solid rgba(245, 245, 247, 0.18)",
-            borderRadius: 999,
-            padding: "8px 20px",
-          }}
-        >
-          <span>{`github.com/${summary.username}`}</span>
-        </div>
-
-        <span
-          style={{
-            fontSize: 38,
-            fontWeight: 600,
-            letterSpacing: "-0.064em",
-            color: "rgba(245, 245, 247, 0.9)",
-            textShadow: "0 4px 20px rgba(4, 10, 20, 0.55)",
-          }}
-        >
-          asius.
-        </span>
-      </div>
-
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
-          flexDirection: "column",
-          gap: 10,
-        }}
-      >
-        <span
-          style={{
-            fontSize: 74,
-            fontWeight: 600,
-            lineHeight: 1.02,
-            letterSpacing: "-0.048em",
-            color: "rgba(245, 245, 247, 0.96)",
-            textShadow: "0 4px 28px rgba(4, 10, 20, 0.65)",
-          }}
-        >
-          {`${formattedTotal} contributions`}
-        </span>
-        <span
-          style={{
-            fontFamily: "IBM Plex Mono",
-            fontSize: 22,
-            fontWeight: 500,
-            color: "rgba(245, 245, 247, 0.72)",
-          }}
-        >
-          {`last 12 months · ${metaParts.join(" · ")}`}
-        </span>
-      </div>
-
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
-          gap: 4,
-          padding: "16px 18px",
-          borderRadius: 16,
-          backgroundColor: "rgba(8, 16, 28, 0.68)",
-          border: "1px solid rgba(245, 245, 247, 0.14)",
-        }}
-      >
-        {summary.weeks.map((week, wIdx) => (
-          <div
-            key={wIdx}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 4,
-            }}
-          >
-            {week.map((day, dIdx) => (
-              <div
-                key={dIdx}
-                style={{
-                  width: 15,
-                  height: 15,
-                  borderRadius: 3,
-                  backgroundColor: contributionColor(day.count, maxCount),
-                }}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>,
-    {
-      ...OG_SIZE,
-      fonts: [
-        {
-          name: "Outfit",
-          data: loadFont("Outfit-SemiBold.ttf"),
-          weight: 600,
-          style: "normal",
-        },
-        {
-          name: "IBM Plex Mono",
-          data: loadFont("ibm-plex-mono-500.ttf"),
-          weight: 500,
-          style: "normal",
-        },
-      ],
     },
   );
 }

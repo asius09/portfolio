@@ -3,6 +3,7 @@ import "@/lib/transitions/motion.css";
 import { AppHeader } from "@/components/section/AppHeader";
 import { Hero } from "@/components/section/Hero";
 import { Footer } from "@/components/section/Footer";
+import { Recognition } from "@/components/section/Recognition";
 import "./portfolio.css";
 
 const Work = dynamic(() =>
@@ -43,6 +44,7 @@ export default function Home() {
         <Booking />
         <CareerRecord />
         <Workbench />
+        <Recognition />
         <section
           className="band chapter"
           id="github-contributions-section"

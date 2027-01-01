@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
     optimizePackageImports: [
       "@tabler/icons-react",
       "react-icons",
-      "@lobehub/icons",
       "motion",
     ],
   },
