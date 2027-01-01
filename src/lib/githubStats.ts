@@ -1,5 +1,4 @@
 import { parseGithubCalendar } from "@/lib/githubCalendar";
-import fallbackData from "@/data/contributionsFallback.json";
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 export const GITHUB_USERNAME = "asius09";
@@ -13,13 +12,6 @@ export interface GithubContributionsResult {
   contributions: ContributionDay[];
   totalContributions: number;
   source: "graphql" | "scraping" | "fallback";
-}
-
-export interface GithubOgSummary extends GithubContributionsResult {
-  username: string;
-  publicRepos: number | null;
-  activeDays: number;
-  weeks: ContributionDay[][];
 }
 
 const graphqlQuery = `
@@ -109,55 +101,5 @@ export async function fetchGithubContributions(): Promise<GithubContributionsRes
     contributions,
     totalContributions: contributions.reduce((acc, c) => acc + c.count, 0),
     source: "scraping",
-  };
-}
-
-async function fetchPublicRepoCount(): Promise<number | null> {
-  try {
-    const headers: Record<string, string> = {
-      "User-Agent": "NextJS-Portfolio",
-      Accept: "application/vnd.github+json",
-    };
-    if (GITHUB_TOKEN) {
-      headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
-    }
-    const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`, {
-      headers,
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { public_repos?: unknown };
-    return typeof data.public_repos === "number" ? data.public_repos : null;
-  } catch {
-    return null;
-  }
-}
-
-export async function fetchGithubOgSummary(): Promise<GithubOgSummary> {
-  let result: GithubContributionsResult;
-  try {
-    result = await fetchGithubContributions();
-  } catch {
-    result = {
-      contributions: fallbackData.contributions,
-      totalContributions: fallbackData.totalContributions,
-      source: "fallback",
-    };
-  }
-
-  const publicRepos = await fetchPublicRepoCount();
-  const activeDays = result.contributions.filter((d) => d.count > 0).length;
-
-  const weeks: ContributionDay[][] = [];
-  for (let i = 0; i < result.contributions.length; i += 7) {
-    weeks.push(result.contributions.slice(i, i + 7));
-  }
-
-  return {
-    ...result,
-    username: GITHUB_USERNAME,
-    publicRepos,
-    activeDays,
-    weeks: weeks.slice(-52),
   };
 }
